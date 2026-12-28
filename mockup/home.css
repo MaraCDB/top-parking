@@ -1,0 +1,73 @@
+#home { position: relative; height: 100dvh; overflow: hidden; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 290 112'%3E%3Cpath d='M20 112a20 20 0 0 1 12-38a38 38 0 0 1 52-34a62 62 0 0 1 112 8a38 38 0 0 1 46 26a22 22 0 0 1 24 38z' fill='%23fff'/%3E%3C/svg%3E") -4% 11% / 17dvh auto no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 290 112'%3E%3Cpath d='M20 112a20 20 0 0 1 12-38a38 38 0 0 1 52-34a62 62 0 0 1 112 8a38 38 0 0 1 46 26a22 22 0 0 1 24 38z' fill='%23fff'/%3E%3C/svg%3E") 104% 15% / 14dvh auto no-repeat, linear-gradient(#4bbfe6, #98e1f4 38%); }
+#city { position: absolute; inset: auto 0 51.7%; height: 21dvh; opacity: .72; background: url(city.png) calc(50% + 30.3dvh) bottom / auto 100% repeat-x; }
+#scene { position: absolute; inset: auto 0 0; width: 100%; height: 54%; }
+#logo { position: absolute; inset: calc(66px + env(safe-area-inset-top)) 12px 60%; margin: 0; }
+#logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
+#bar { position: absolute; inset: calc(12px + env(safe-area-inset-top)) 12px auto; display: flex; }
+.tag { display: grid; place-items: center; min-width: 46px; height: 46px; padding: 0 16px; border: 0; border-radius: 14px; background: #fff; color: #23264d; box-shadow: 0 4px 0 #23264d66; font: 600 16px/1 Lexend, sans-serif; text-decoration: none; cursor: pointer; touch-action: manipulation; }
+.tag:active { transform: translateY(2px); box-shadow: 0 2px 0 #23264d66; }
+.tag svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+#fullscreen, #go-home { padding: 0; }
+#fullscreen { margin-left: auto; }
+a:focus-visible { outline: 4px solid #d6286e; outline-offset: 2px; }
+#play { position: absolute; left: 50%; bottom: max(24px, 7%); width: 220px; min-height: 60px; margin-left: -110px; border: 0; border-radius: 30px; background: #cf3320; color: #fff; box-shadow: 0 6px 0 #8f2114; font: 400 23px/1 "Bagel Fat One", sans-serif; touch-action: manipulation; }
+#play:active { transform: translateY(4px); box-shadow: 0 2px 0 #8f2114; }
+#play:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
+.is-chosen { outline: 5px solid #d6286e !important; outline-offset: 3px; }
+.vehicle.is-chosen { outline: none !important; }
+.vehicle.is-chosen .focus { fill: #fff; stroke: #d6286e; stroke-width: 9; }
+
+#game { display: grid; grid: "home message" auto "board board" minmax(0, 1fr) "news news" auto "footer footer" auto / 46px minmax(0, 1fr); gap: 8px; height: 100dvh; padding: 10px; overflow: hidden; }
+#go-home { grid-area: home; align-self: center; }
+#message { grid-area: message; width: 100%; max-width: none; }
+#board { grid-area: board; height: 100%; }
+#news { grid-area: news; justify-self: center; }
+footer { grid-area: footer; }
+#game.is-album { grid: "home footer" auto "album album" minmax(0, 1fr) / 46px minmax(0, 1fr); }
+#game.is-album footer { justify-content: flex-end; }
+#game.is-album #news { display: none; }
+#album { grid-area: album; justify-self: center; height: 100%; }
+
+@media (orientation: landscape) {
+  #city { bottom: 50.3%; }
+  #logo { inset: 10px 160px 60%; }
+  #play { bottom: max(14px, 5%); }
+  #game { grid: "board home message" auto "board news news" minmax(0, 1fr) "board footer footer" auto / minmax(0, 1fr) 46px minmax(0, min(34vw, 300px)); column-gap: 12px; }
+  #news { align-self: end; }
+  footer { display: grid; grid-template-columns: 1fr 1fr; }
+  footer #levels { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; }
+  #game.is-album footer { display: flex; }
+  #album { max-width: 900px; }
+}
+
+[data-frame] { overflow: hidden; background: #ffdf85; }
+[data-frame] #home, [data-frame] #game { display: none !important; }
+[data-frame] { display: grid; place-items: center; }
+#versions, #outside { position: fixed; z-index: 5; top: 12px; display: flex; gap: 8px; }
+#versions { right: 16px; }
+#outside { left: 16px; }
+#versions button { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 8px 14px; border: 0; background: #fff; box-shadow: 0 4px 0 #23264d66; font-size: 15px; }
+#versions [aria-pressed="true"] { background: #23264d; color: #fff; }
+#versions svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+#screen { display: block; border: 0; background: #bfe8f5; }
+[data-frame="phone"] #device { margin-top: 48px; }
+[data-frame="phone"] #screen { --height: min(calc(100vh - 104px), 860px); height: var(--height); width: max(360px, calc(var(--height) * .49)); border-radius: 38px; box-shadow: 0 0 0 12px #23264d, 0 0 0 15px #463a78, 0 22px 0 #d9a93a; }
+[data-frame="phone"] .side { display: none; }
+[data-frame="console"] #device { --height: min(calc(100vh - 186px), calc((100vw - 390px) / 1.6)); display: grid; grid-template-columns: 164px auto 164px; align-items: center; margin-top: 44px; padding: 34px 8px 42px; border-radius: 56px 56px 96px 96px; background: linear-gradient(160deg, #8867d6, #6a48b8 45%, #5a3aa6); box-shadow: inset 0 5px 0 #a98eea, inset 0 -10px 0 #46308a, 0 14px 0 #d9a93a; }
+[data-frame="console"] #screen { height: var(--height); width: calc(var(--height) * 1.6); border-radius: 18px; box-shadow: 0 0 0 14px #23264d; }
+.side { display: grid; justify-items: center; gap: 46px; }
+.side:first-child { padding-right: 14px; }
+.side:last-child { padding-left: 14px; }
+.cross { display: grid; grid-template: repeat(3, 44px) / repeat(3, 44px); }
+.cross button, .cross i { min-height: 0; padding: 0; border: 0; border-radius: 0; background: #23264d; }
+.cross button:active { background: #463a78; }
+.cross i { grid-area: 2 / 2; }
+.cross [data-key="ArrowUp"] { grid-area: 1 / 2; border-radius: 12px 12px 0 0; }
+.cross [data-key="ArrowLeft"] { grid-area: 2 / 1; border-radius: 12px 0 0 12px; }
+.cross [data-key="ArrowRight"] { grid-area: 2 / 3; border-radius: 0 12px 12px 0; }
+.cross [data-key="ArrowDown"] { grid-area: 3 / 2; border-radius: 0 0 12px 12px; }
+.letters { display: grid; grid-template: 56px 56px / 56px 56px; gap: 4px; }
+.letters button { padding: 0; border: 0; border-radius: 50%; color: #fff; box-shadow: 0 5px 0 #23264d; font: 400 24px/1 "Bagel Fat One"; }
+.letters button:active { transform: translateY(3px); box-shadow: 0 2px 0 #23264d; }
+.letters [data-key="a"] { grid-area: 1 / 2; background: #cf3320; }
+.letters [data-key="b"] { grid-area: 2 / 1; background: #1f7a4c; }

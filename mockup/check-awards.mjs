@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import { PAGES, createStats, recordWin, isWon } from './awards.js';
+import { drawSticker } from './stickers.js';
+import { EXAMPLES } from './boards.js';
+
+const all = PAGES.flatMap(({ awards }) => awards);
+const won = (stats) => all.filter((award) => isWon(stats, award)).map(({ id }) => id);
+const { levels } = EXAMPLES[0];
+const win = (stats, level, moves, usedHint = false) => recordWin(stats, { level, pieces: levels[level].pieces, best: levels[level].best, moves, usedHint });
+let stats = createStats();
+assert.deepEqual([all.length, new Set(all.map(({ id }) => id)).size, won(stats).length], [24, 24, 0]);
+win(stats, 0, 4, true);
+assert.deepEqual(won(stats), []);
+win(stats, 0, 5);
+assert.deepEqual(won(stats), []);
+win(stats, 0, 4);
+assert.deepEqual(won(stats), ['exact']);
+win(stats, 2, 40);
+assert.deepEqual(won(stats), ['teacher', 'exact', 'tour']);
+assert.deepEqual([stats.moves, stats.longest, stats.levels.size], [53, 40, 2]);
+stats = createStats();
+for (let round = 0; round < 40; round += 1) for (let level = 0; level < 30; level += 1) recordWin(stats, { level, pieces: levels[level % 4].pieces, best: 5, moves: 5, usedHint: false });
+stats.undos = 25; stats.hints = 10; stats.restarts = 10; stats.longest = 40;
+assert.deepEqual(all.filter((award) => !isWon(stats, award)).map(({ id }) => id), ['everyone']);
+recordWin(stats, { level: 0, pieces: [{ kind: 'car' }], best: 5, moves: 5 });
+assert.equal(won(stats).length, 24);
+all.forEach(({ id }) => assert.doesNotMatch(drawSticker(id), /undefined|NaN/, id));
+console.log('ok 24');
