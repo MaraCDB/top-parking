@@ -47,6 +47,8 @@ function isGoalCovered(pieces, { id, goal: [row, col], ...piece }) {
   return cellsOf({ ...piece, row, col }).every((cell) => others.has(cell));
 }
 
+const preventFling = (event) => event.preventDefault();
+
 /**
  * The game board with its buttons, inside `root`.
  * `onEvent(name, detail)` tells what happens (pick, drop, home, barrier, leave, win, sticker); `onOpen(name)` asks for another screen.
@@ -268,6 +270,7 @@ export function createPlayScreen({ root, store, hintFinder, onEvent, onOpen }) {
     else onOpen('levels');
   };
 
+  board.addEventListener('touchstart', preventFling, { passive: false });
   board.addEventListener('pointerdown', pointer.down);
   board.addEventListener('pointermove', pointer.move);
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((name) => board.addEventListener(name, pointer.release));

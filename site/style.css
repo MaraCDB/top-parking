@@ -45,12 +45,30 @@ footer { grid-area: footer; display: flex; flex-wrap: wrap; justify-content: cen
 #prize { position: absolute; bottom: 0; left: 0; right: 0; width: max-content; max-width: 100%; margin: auto; padding: 8px 18px; border: 3px solid #23264d; border-radius: 14px; background: #ffe14d; font: 600 14px/1.25 Lexend, sans-serif; text-align: center; }
 #prize b { display: block; font: 400 20px/1.1 "Bagel Fat One"; }
 
+#levels { display: grid; grid-template: auto minmax(0, 1fr) / 46px minmax(0, 1fr) 46px; gap: 12px 8px; height: 100dvh; padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
+#levels-back { padding: 0; }
+#levels h1 { align-self: center; margin: 0; text-align: center; font: 400 28px/1.1 "Bagel Fat One"; }
+#level-grid { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, minmax(44px, 1fr)); grid-auto-rows: minmax(44px, 1fr); gap: 10px; width: 100%; max-width: 480px; height: 100%; max-height: 518px; margin: auto; padding: 6px; overflow-y: auto; }
+#level-grid button { position: relative; padding: 0; font: 400 22px/1 "Bagel Fat One"; }
+#level-grid .is-todo { background: #ffe14d; }
+.mark { position: absolute; right: -5px; bottom: -5px; width: 24px; height: 24px; fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.is-tick { stroke: #fff; }
+.is-tick circle { fill: #2f8f5b; }
+.is-padlock { right: 1px; bottom: 1px; width: 20px; height: 20px; stroke: #56607f; }
+.is-padlock rect { fill: #56607f; }
+
 @media (max-width: 420px) { footer button { padding: 6px 8px; font-size: 13px; } }
+@media (max-width: 340px) {
+  footer { gap: 6px; }
+  footer button { padding: 6px 5px; }
+  #hint { min-width: 64px; }
+}
 @media (orientation: landscape) {
   #game { grid: "board home message" auto "board news news" minmax(0, 1fr) "board footer footer" auto / minmax(0, 1fr) 46px minmax(0, min(34vw, 300px)); column-gap: 12px; }
   #news { align-self: end; }
   footer { display: grid; grid-template-columns: 1fr 1fr; }
   #next { grid-column: 1 / -1; }
+  #level-grid { grid-template-columns: repeat(10, minmax(44px, 1fr)); max-width: 900px; max-height: 260px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .vehicle, .vehicle.is-leaving, .vehicle.is-small.is-held, .arm { transition: none; }
