@@ -5,7 +5,7 @@ export default [
   { ignores: ['reference/', '.superpowers/', 'mockup/'] },
   js.configs.recommended,
   { files: ['site/**/*.js'], languageOptions: { globals: globals.browser } },
-  { files: ['test/**/*.js', 'eslint.config.js'], languageOptions: { globals: globals.node } },
+  { files: ['test/**/*.js', 'tools/**/*.{js,mjs}', 'eslint.config.js'], languageOptions: { globals: globals.node } },
   {
     files: ['rules', 'search', 'attempt', 'levels', 'awards', 'save'].map((name) => `site/${name}.js`),
     rules: {
