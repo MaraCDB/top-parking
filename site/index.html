@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Top Parking</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+<button type="button" class="tag" id="go-home" aria-label="Torna alla home" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 9.5V20h12V9.5M10 20v-5h4v5"/></svg></button>
+<p id="message" aria-live="polite"><span></span></p>
+<svg id="board" viewBox="-56 -172 612 728" role="group" aria-label="Parcheggio"></svg>
+<div id="news" aria-live="polite"><p id="prize" hidden></p></div>
+<footer>
+<button type="button" id="undo" aria-disabled="true">Annulla</button>
+<button type="button" id="hint">Aiuto</button>
+<button type="button" id="next" hidden>Avanti</button>
+<button type="button" id="restart">Ricomincia</button>
+<button type="button" id="open-levels" hidden>Livelli</button>
+<button type="button" id="open-album" hidden>Album</button>
+</footer>
+</main>
+<script type="module" src="game.js"></script>
+</body>
+</html>

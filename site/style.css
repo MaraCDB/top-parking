@@ -1,0 +1,58 @@
+@font-face { font-family: "Bagel Fat One"; src: url("font/bagel-fat-one.woff2") format("woff2"); }
+@font-face { font-family: "Lexend"; src: url("font/lexend.woff2") format("woff2"); font-weight: 100 900; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; }
+body { background: #bfe8f5; color: #23264d; font-family: Lexend, sans-serif; }
+button { min-height: 44px; padding: 6px 12px; border: 3px solid #23264d; border-radius: 14px; background: #fff; color: inherit; font: 600 14px/1.15 Lexend, sans-serif; cursor: pointer; touch-action: manipulation; }
+button:focus-visible { outline: 4px solid #d6286e; outline-offset: 2px; }
+button[aria-disabled="true"] { border-color: #6f7a99; color: #56607f; background: #dcebf2; cursor: default; }
+.tag { display: grid; place-items: center; min-width: 46px; height: 46px; padding: 0 16px; border: 0; border-radius: 14px; background: #fff; color: #23264d; box-shadow: 0 4px 0 #23264d66; font: 600 16px/1 Lexend, sans-serif; text-decoration: none; cursor: pointer; touch-action: manipulation; }
+.tag:active { transform: translateY(2px); box-shadow: 0 2px 0 #23264d66; }
+.tag svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+
+#game { display: grid; grid: "home message" auto "board board" minmax(0, 1fr) "news news" auto "footer footer" auto / 46px minmax(0, 1fr); gap: 8px; height: 100dvh; padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); overflow: hidden; }
+#go-home { grid-area: home; align-self: center; padding: 0; }
+#message { grid-area: message; display: grid; place-items: center; min-height: 62px; margin: 0; text-align: center; font-size: 15px; line-height: 1.35; }
+#message::before { content: attr(data-rule); visibility: hidden; }
+#message::before, #message span { grid-area: 1 / 1; }
+#message.is-win span { font: 400 24px/1.1 "Bagel Fat One"; }
+footer { grid-area: footer; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+#hint { min-width: 72px; }
+#next { min-width: 150px; border-color: #8f2114; background: #cf3320; color: #fff; font: 400 20px/1 "Bagel Fat One"; }
+
+#board { grid-area: board; touch-action: none; width: 100%; height: 100%; min-height: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#board text { font-family: "Bagel Fat One"; }
+.vehicle { cursor: grab; outline: none; transition: transform .16s ease-out; }
+.vehicle.is-held { cursor: grabbing; transition: none; filter: drop-shadow(0 7px 0 #23264d55); }
+.vehicle.is-small.is-held { transition: transform .09s linear; }
+.vehicle.is-leaving { opacity: 0; pointer-events: none; transition: transform 1.3s ease-in, opacity .25s 1.05s; }
+.focus { fill: none; stroke: none; }
+.is-hinted .focus { fill: #ffe14d; stroke: #23264d; stroke-width: 7; }
+.vehicle:focus-visible .focus { fill: #fff; stroke: #d6286e; stroke-width: 9; }
+.check, .badge, #bubble { visibility: hidden; }
+.badge, #bubble, #ghost { pointer-events: none; }
+.is-home .check, .is-shown.badge, #bubble.is-shown { visibility: visible; }
+#ghost .copy { opacity: .55; }
+#ghost .edge { fill: none; stroke: #fff; stroke-width: 14; }
+#ghost .dash { fill: none; stroke: #23264d; stroke-width: 6; stroke-dasharray: 18 12; animation: march .9s linear infinite; }
+@keyframes march { to { stroke-dashoffset: -30; } }
+.solid { transform: translateY(-8px); filter: drop-shadow(0 10px 0 var(--side)) drop-shadow(0 4px 0 #23264d); }
+.arm { transform-origin: 181px -28px; transition: transform .45s ease-out; }
+.is-open .arm { transform: rotate(-78deg); }
+
+#news { grid-area: news; justify-self: center; position: relative; width: 100%; max-width: 420px; pointer-events: none; }
+#prize { position: absolute; bottom: 0; left: 0; right: 0; width: max-content; max-width: 100%; margin: auto; padding: 8px 18px; border: 3px solid #23264d; border-radius: 14px; background: #ffe14d; font: 600 14px/1.25 Lexend, sans-serif; text-align: center; }
+#prize b { display: block; font: 400 20px/1.1 "Bagel Fat One"; }
+
+@media (max-width: 420px) { footer button { padding: 6px 8px; font-size: 13px; } }
+@media (orientation: landscape) {
+  #game { grid: "board home message" auto "board news news" minmax(0, 1fr) "board footer footer" auto / minmax(0, 1fr) 46px minmax(0, min(34vw, 300px)); column-gap: 12px; }
+  #news { align-self: end; }
+  footer { display: grid; grid-template-columns: 1fr 1fr; }
+  #next { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vehicle, .vehicle.is-leaving, .vehicle.is-small.is-held, .arm { transition: none; }
+  #ghost .dash { animation: none; }
+}
