@@ -4,6 +4,6 @@
     "name": "Top Parking",
     "logo": "assets/logo-card.webp",
     "color": "#FF6B6B",
-    "inDevelopment": true
+    "inDevelopment": false
   }
 }
