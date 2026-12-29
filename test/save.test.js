@@ -95,3 +95,7 @@ test('levels open one after the other', () => {
   assert.deepEqual([openLevels(fullState).length, nextLevel(fullState)], [30, null]);
   assert.deepEqual([isLevelOpen(fullState, 30), isLevelOpen(fullState, -1)], [false, false]);
 });
+
+test('rides of a kind that is not counted are forgotten', () => {
+  assert.deepEqual(repairState({ ...createState(), rides: { car: 2, carGreen: 3 } }).rides, { car: 2 });
+});

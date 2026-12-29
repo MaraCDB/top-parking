@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PAGES, collectNew, describe, isFenceWon, isWon, recordWin } from '../site/awards.js';
 import { LEVELS } from '../site/levels.js';
+import { createPiece } from '../site/rules.js';
 import { createState } from '../site/save.js';
 
 const firstMockup = LEVELS[3];
@@ -105,4 +106,10 @@ test('texts show the progress', () => {
   assert.equal(describe(state, findAward('ambulance')), 'Fai uscire 20 ambulanze: 1\u00a0di\u00a020');
   assert.equal(describe(state, findAward('tour')), 'Finisci un livello con 40 mosse o più: record\u00a07');
   assert.equal(describe(state, findAward('teacher')), 'Trova l’auto della maestra');
+});
+
+test('the green car counts as the car', () => {
+  const level = { id: 'two cars', best: 1, pieces: [createPiece('ambulance', 'v', 3, 2), createPiece('carGreen', 'h', 0, 0)] };
+  assert.deepEqual(win(createState(), level).rides, { ambulance: 1, car: 1 });
+  assert.equal(findAward('everyone').target, 17);
 });

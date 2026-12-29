@@ -2,10 +2,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createAttempt } from '../site/attempt.js';
 import { PAGES } from '../site/awards.js';
-import { VEHICLES, canMoveTo, createPiece } from '../site/rules.js';
+import { TRIAL_LEVELS } from '../fixtures/trial-levels.js';
+import { LEVELS } from '../site/levels.js';
+import { EXIT, VEHICLES, canMoveTo, createPiece } from '../site/rules.js';
 import { createState } from '../site/save.js';
 import { createPointerFollower } from '../site/screens/drag.js';
-import { awardTexts, vehicleLabel, winText } from '../site/screens/play-texts.js';
+import { awardTexts, exitText, levelText, vehicleLabel, voiceOf, winText } from '../site/screens/play-texts.js';
 import { createDrag, hintText, moveWithArrow } from '../site/screens/play.js';
 
 const createBoard = () => createAttempt({
@@ -117,4 +119,43 @@ test('awards won together are all announced', () => {
   const whole = awardTexts({ ...createState(), rides }, [first]);
   assert.equal(whole.heading, 'Pagina completa!');
   assert.match(whole.fence, /^Nuovo recinto: ./);
+});
+
+test('the movement rule goes away and the second exit is announced once', () => {
+  const rule = 'I mezzi lunghi scorrono, i piccoli vanno dappertutto.';
+  const levels = [...LEVELS.slice(0, 20), ...TRIAL_LEVELS];
+  levels.forEach((level, index) => {
+    const news = index === 22 ? 'Ora le uscite sono due: ambulanza al blu, pompieri al rosso. ' : '';
+    assert.equal(levelText(levels, index), `${news}${level.goal}${index < 15 ? ` ${rule}` : ''}`);
+  });
+});
+
+test('with two exits the words say which one', () => {
+  const exits = ['ambulance', 'fire'];
+  const ambulance = createPiece('ambulance', 'v', 3, 2);
+  const fire = createPiece('fire', 'v', 2, 4, EXIT);
+  const gone = (piece) => ({ ...piece, isOut: true });
+  assert.equal(hintText(fire, { row: 0, col: 4, isOut: true }, exits), 'Camion dei pompieri: fuori dalla sbarra rossa.');
+  assert.match(vehicleLabel(ambulance, exits), /deve uscire dalla sbarra blu$/);
+  assert.match(vehicleLabel(ambulance, ['ambulance']), /deve uscire dalla sbarra$/);
+  assert.doesNotMatch(vehicleLabel(createPiece('fire', 'v', 0, 0)), /idranti/);
+  assert.deepEqual([ambulance, fire].map((piece) => voiceOf(piece, exits)), ['Vado al blu!', 'Vado al rosso!']);
+  assert.equal(voiceOf(ambulance, ['ambulance']), 'Nino nino!');
+  assert.equal(exitText([ambulance, fire], [], 'goal'), 'goal');
+  assert.equal(exitText([ambulance, fire], [fire], 'goal'), 'La sbarra rossa è alzata: i pompieri possono partire!');
+  assert.match(exitText([ambulance, fire], [ambulance, fire], 'goal'), /^Le sbarre sono alzate/);
+  assert.equal(exitText([gone(ambulance), fire], [], 'goal'), 'Ambulanza partita! Adesso fai uscire i pompieri dal rosso.');
+  assert.equal(exitText([ambulance, gone(fire)], [], 'goal'), 'Pompieri partiti! Adesso fai uscire l’ambulanza dal blu.');
+  assert.equal(exitText([gone(ambulance), gone(fire)], [], 'goal'), 'Ambulanza e pompieri partiti! Adesso sistema gli altri.');
+  assert.equal(exitText([ambulance], [ambulance], 'goal'), 'La sbarra è alzata: l’ambulanza può partire!');
+  assert.equal(exitText([gone(ambulance)], [], 'goal'), 'Ambulanza partita! Adesso sistema gli altri.');
+});
+
+test('drag and arrows use the size of the board and stop at the wrong exit', () => {
+  const attempt = createAttempt({ size: 6, pieces: [createPiece('ambulance', 'v', 3, 4), createPiece('bike', 'v', 5, 0), createPiece('fire', 'v', 1, 2, EXIT)] });
+  const drag = createDrag(attempt, 'ambulance', { x: 450, y: 350 });
+  drag.move({ x: 450, y: -900 });
+  assert.equal(attempt.move('ambulance', drag.drop().row, drag.drop().col).hasLeft, false);
+  assert.equal(moveWithArrow(attempt, 'fire', 'ArrowUp').hasLeft, false);
+  assert.deepEqual(createDrag(attempt, 'bike', { x: 50, y: 550 }).move({ x: 590, y: 590 }), { row: 5, col: 5 });
 });

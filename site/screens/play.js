@@ -1,23 +1,22 @@
-import { drawBadge, drawBarrier, drawBubble, drawGoal, drawGround } from '../art/ground.js';
-import { VOICES, drawCheck, drawPiece } from '../art/vehicles.js';
+import { drawBadge, drawBarrier, drawBubble, drawGoal, drawGround, viewOf } from '../art/ground.js';
+import { drawCheck, drawPiece } from '../art/vehicles.js';
 import { createAttempt } from '../attempt.js';
 import { collectNew, recordWin } from '../awards.js';
 import { LEVELS } from '../levels.js';
-import { SIZE, cellsOf, isExitOpen, isHome, isSmall, isSolved } from '../rules.js';
+import { cellsOf, isHome, isSmall, isSolved, readyToLeave } from '../rules.js';
 import { CELL, createDrag, createPointerFollower } from './drag.js';
-import { awardTexts, hintText, vehicleLabel, winText } from './play-texts.js';
+import { createPlayBackground } from './play-background.js';
+import { awardTexts, exitText, exitsOf, hintText, levelText, vehicleLabel, voiceOf, winText } from './play-texts.js';
 import { createResultCard } from './result-card.js';
 
 export { createDrag, hintText };
 
 const ARROWS = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
-const MOVEMENT_RULE = 'I mezzi lunghi scorrono, i piccoli vanno dappertutto.';
-const LEFT_Y = -420;
+const LEFT_GAP = 60;
 const HINT_OUT_Y = -165;
 const BUBBLE_TIME = 900;
 const BUBBLE_WIDTH = 146;
 const BUBBLE_MIN_X = 38;
-const BUBBLE_MAX_X = SIZE * CELL - BUBBLE_MIN_X;
 
 const isArrow = (key) => Object.hasOwn(ARROWS, key);
 
@@ -43,9 +42,9 @@ function drawHint(piece, move) {
   return `<g id="ghost" aria-hidden="true" transform="translate(${move.col * CELL} ${top})"><g class="copy">${drawPiece(piece.kind, piece.length, piece.axis)}</g><rect class="edge" ${box}/><rect class="dash" ${box}/></g>`;
 }
 
-function isGoalCovered(pieces, { id, goal: [row, col], ...piece }) {
-  const others = new Set(pieces.filter((other) => other.id !== id).flatMap(cellsOf));
-  return cellsOf({ ...piece, row, col }).every((cell) => others.has(cell));
+function isGoalCovered({ pieces, size }, { id, goal: [row, col], ...piece }) {
+  const others = new Set(pieces.filter((other) => other.id !== id).flatMap((other) => cellsOf(other, size)));
+  return cellsOf({ ...piece, row, col }, size).every((cell) => others.has(cell));
 }
 
 const preventFling = (event) => event.preventDefault();
@@ -64,6 +63,7 @@ export function createPlayScreen({ root, store, hintFinder, onEvent, onOpen }) {
   const undoButton = find('#undo');
   const behindResult = find('#behind-result');
   const resultLayer = find('#result');
+  const background = createPlayBackground(root);
   let levelIndex = 0;
   let attempt = null;
   let heldId = null;
@@ -74,7 +74,7 @@ export function createPlayScreen({ root, store, hintFinder, onEvent, onOpen }) {
   const elementOf = (id) => board.querySelector(`[data-id="${id}"]`);
   const pieceOf = (id) => attempt.pieces.find((piece) => piece.id === id);
   const showAt = (id, x, y) => { elementOf(id).style.transform = `translate(${x}px, ${y}px)`; };
-  const showPiece = ({ id, row, col, isOut }) => showAt(id, col * CELL, isOut ? LEFT_Y : row * CELL);
+  const showPiece = ({ id, row, col, length, isOut }) => showAt(id, col * CELL, isOut ? -length * CELL - LEFT_GAP : row * CELL);
   const toBoard = ({ clientX, clientY }) => new DOMPoint(clientX, clientY).matrixTransform(board.getScreenCTM().inverse());
 
   const say = (text) => {
@@ -124,25 +124,21 @@ export function createPlayScreen({ root, store, hintFinder, onEvent, onOpen }) {
     const bubble = find('#bubble');
     const text = bubble.querySelector('text');
     const middle = piece.col * CELL + sizeOf(piece)[0] / 2;
-    bubble.setAttribute('transform', `translate(${Math.min(BUBBLE_MAX_X, Math.max(BUBBLE_MIN_X, middle))} ${piece.row * CELL + 4})`);
+    bubble.setAttribute('transform', `translate(${Math.min(attempt.size * CELL - BUBBLE_MIN_X, Math.max(BUBBLE_MIN_X, middle))} ${piece.row * CELL + 4})`);
     text.removeAttribute('textLength');
-    text.textContent = VOICES[piece.kind];
+    text.textContent = voiceOf(piece, exitsOf(attempt.pieces));
     text.setAttribute('textLength', Math.min(text.getBBox().width, BUBBLE_WIDTH));
     bubble.classList.add('is-shown');
     clearTimeout(bubbleTimer);
     bubbleTimer = setTimeout(hideBubble, BUBBLE_TIME);
   };
 
-  const describeTurn = (isOpen) => {
-    if (attempt.isSolved) return '';
-    if (isHome(pieceOf('ambulance'))) return 'Ambulanza partita! Adesso sistema gli altri.';
-    return isOpen ? 'La sbarra è alzata: l’ambulanza può partire!' : message.dataset.rule;
-  };
-
   const update = () => {
     clearHint();
-    const { pieces } = attempt;
+    const { pieces, size } = attempt;
     const hasFinished = isSolved(pieces);
+    const exits = exitsOf(pieces);
+    const ready = readyToLeave(pieces, size);
     pieces.forEach((piece) => {
       const element = elementOf(piece.id);
       showPiece(piece);
@@ -150,23 +146,25 @@ export function createPlayScreen({ root, store, hintFinder, onEvent, onOpen }) {
       element.classList.toggle('is-leaving', Boolean(piece.isOut));
       element.setAttribute('tabindex', piece.isOut ? '-1' : '0');
       element.setAttribute('aria-hidden', String(Boolean(piece.isOut)));
-      element.setAttribute('aria-label', vehicleLabel(piece));
+      element.setAttribute('aria-label', vehicleLabel(piece, exits));
     });
     board.querySelectorAll('.badge').forEach((badge) => {
-      badge.classList.toggle('is-shown', isGoalCovered(pieces, pieceOf(badge.dataset.goal)));
+      badge.classList.toggle('is-shown', isGoalCovered(attempt, pieceOf(badge.dataset.goal)));
     });
-    const isOpen = isExitOpen(pieces);
-    board.classList.toggle('is-open', isOpen || isHome(pieceOf('ambulance')));
-    say(describeTurn(isOpen));
+    exits.map(pieceOf).forEach((piece) => {
+      find(`[data-exit="${piece.kind}"]`).classList.toggle('is-open', ready.includes(piece) || isHome(piece));
+    });
+    say(hasFinished ? '' : exitText(pieces, ready, message.dataset.rule));
     undoButton.setAttribute('aria-disabled', String(hasFinished || !attempt.hasMoves));
     hintButton.setAttribute('aria-disabled', String(hasFinished));
   };
 
   const render = () => {
-    const { pieces } = attempt;
+    const { pieces, size } = attempt;
+    const exits = exitsOf(pieces);
     const withGoal = pieces.filter(({ goal }) => goal);
     hideBubble();
-    board.innerHTML = `<g id="ground">${drawGround(store.get().fence)}</g>${withGoal.map(drawGoal).join('')}${pieces.map(drawVehicle).join('')}${withGoal.map(drawBadge).join('')}${drawBarrier()}${drawBubble()}`;
+    board.innerHTML = `<g id="ground">${drawGround(store.get().fence, size, exits)}</g>${withGoal.map(drawGoal).join('')}${pieces.map(drawVehicle).join('')}${withGoal.map(drawBadge).join('')}${exits.map(drawBarrier).join('')}${drawBubble()}`;
     update();
   };
 
@@ -246,14 +244,14 @@ export function createPlayScreen({ root, store, hintFinder, onEvent, onOpen }) {
   const askHint = async () => {
     if (pointer.isHolding || isAsking || attempt.isSolved) return;
     showAsking(true);
-    const move = await hintFinder.ask(attempt.pieces);
+    const move = await hintFinder.ask(attempt.pieces, attempt.size);
     if (move === undefined) return;
     clearHint();
     if (!move) return;
     const piece = pieceOf(move.id);
     elementOf(move.id).classList.add('is-hinted');
     board.insertAdjacentHTML('beforeend', drawHint(piece, move));
-    say(hintText(piece, move));
+    say(hintText(piece, move, exitsOf(attempt.pieces)));
     if (attempt.markHint()) countUse('hints');
   };
 
@@ -284,9 +282,13 @@ export function createPlayScreen({ root, store, hintFinder, onEvent, onOpen }) {
     attempt = createAttempt(level);
     card.close();
     dismissAwards();
-    message.dataset.rule = `${level.goal} ${MOVEMENT_RULE}`;
+    message.dataset.rule = levelText(LEVELS, index);
     board.setAttribute('aria-label', `Parcheggio, livello ${index + 1}`);
+    const view = viewOf(attempt.size);
+    board.setAttribute('viewBox', Object.values(view).join(' '));
+    board.style.setProperty('--ratio', view.width / view.height);
     render();
+    background.fit();
     focusBoard();
   };
 

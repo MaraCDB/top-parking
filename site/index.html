@@ -20,11 +20,13 @@
 </div>
 <button type="button" id="play">Gioca</button>
 </main>
-<main id="game" hidden>
+<main id="game" class="sky" hidden>
+<div id="play-city" class="city"></div>
+<div id="play-scene"></div>
 <div id="behind-result">
 <button type="button" class="tag" id="go-home" aria-label="Torna alla home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 9.5V20h12V9.5M10 20v-5h4v5"/></svg></button>
 <p id="message" aria-live="polite"><span></span></p>
-<svg id="board" viewBox="-56 -172 612 728" role="group" aria-label="Parcheggio"></svg>
+<div id="board-area"><svg id="board" role="group" aria-label="Parcheggio"></svg></div>
 <div id="news" aria-live="polite"><p id="prize" hidden></p></div>
 <footer>
 <button type="button" id="undo" aria-disabled="true">Annulla</button>

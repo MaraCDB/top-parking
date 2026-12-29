@@ -1,7 +1,55 @@
 import { PAGES, isFenceWon } from '../awards.js';
 import { FENCES } from '../art/fences.js';
-import { NAMES, TARGETS } from '../art/vehicles.js';
+import { NAMES, TARGETS, VOICES } from '../art/vehicles.js';
 import { isHome, isSmall } from '../rules.js';
+
+const MOVEMENT_RULE = 'I mezzi lunghi scorrono, i piccoli vanno dappertutto.';
+const LEVELS_WITH_RULE = 15;
+const TWO_EXITS = 'Ora le uscite sono due: ambulanza al blu, pompieri al rosso.';
+
+/** What is said of a vehicle that leaves when the board has two ways out. */
+const LEAVING = {
+  ambulance: {
+    way: 'fuori dalla sbarra blu',
+    target: 'deve uscire dalla sbarra blu',
+    voice: 'Vado al blu!',
+    ready: 'La sbarra blu è alzata: l’ambulanza può partire!',
+    next: 'Pompieri partiti! Adesso fai uscire l’ambulanza dal blu.',
+  },
+  fire: {
+    way: 'fuori dalla sbarra rossa',
+    target: 'deve uscire dalla sbarra rossa',
+    voice: 'Vado al rosso!',
+    ready: 'La sbarra rossa è alzata: i pompieri possono partire!',
+    next: 'Ambulanza partita! Adesso fai uscire i pompieri dal rosso.',
+  },
+};
+
+/** Kinds of the vehicles that have to leave; each one has its own way out. */
+export const exitsOf = (pieces) => pieces.filter(({ leaves }) => leaves).map(({ kind }) => kind);
+
+const hasTwoExits = ({ pieces }) => exitsOf(pieces).length > 1;
+const leavingOf = ({ kind, leaves }, exits) => (leaves && exits.length > 1 ? LEAVING[kind] : null);
+
+/** Goal of a level, with the movement rule in the first levels and the news of the second exit where it first appears. */
+export function levelText(levels, index) {
+  const isNews = levels.findIndex(hasTwoExits) === index;
+  return [isNews && TWO_EXITS, levels[index].goal, index < LEVELS_WITH_RULE && MOVEMENT_RULE].filter(Boolean).join(' ');
+}
+
+/** Sentence about the exits: who can leave now, who has left, or the text of the level while nothing has changed. */
+export function exitText(pieces, ready, text) {
+  const exits = exitsOf(pieces);
+  const waiting = pieces.filter(({ leaves, isOut }) => leaves && !isOut);
+  if (ready.length > 1) return 'Le sbarre sono alzate: ambulanza e pompieri possono partire!';
+  if (ready.length) return leavingOf(ready[0], exits)?.ready ?? 'La sbarra è alzata: l’ambulanza può partire!';
+  if (waiting.length === exits.length) return text;
+  if (waiting.length) return LEAVING[waiting[0].kind].next;
+  return exits.length > 1 ? 'Ambulanza e pompieri partiti! Adesso sistema gli altri.' : 'Ambulanza partita! Adesso sistema gli altri.';
+}
+
+/** Words of a vehicle when it is picked up. */
+export const voiceOf = (piece, exits) => leavingOf(piece, exits)?.voice ?? VOICES[piece.kind];
 
 const countCells = (cells, forward, backward) => {
   if (!cells) return [];
@@ -10,9 +58,9 @@ const countCells = (cells, forward, backward) => {
 };
 
 /** Sentence that tells a hint in words. */
-export function hintText(piece, move) {
+export function hintText(piece, move, exits = []) {
   const way = move.isOut
-    ? 'fuori dal parcheggio'
+    ? leavingOf(piece, exits)?.way ?? 'fuori dal parcheggio'
     : [...countCells(move.row - piece.row, 'in giù', 'in su'), ...countCells(move.col - piece.col, 'a destra', 'a sinistra')].join(' e ');
   return `${NAMES[piece.kind]}: ${way}.`;
 }
@@ -23,11 +71,13 @@ export function winText(moves, isLast) {
   return `Tutto a posto! Hai fatto ${moves} ${moves === 1 ? 'mossa' : 'mosse'}.`;
 }
 
+const targetOf = ({ kind, leaves, goal }) => (leaves || goal ? TARGETS[kind] : undefined);
+
 /** Label read aloud for a vehicle: name, position, how it moves and what it has to do. */
-export function vehicleLabel(piece) {
+export function vehicleLabel(piece, exits = []) {
   const alongLine = piece.axis === 'h' ? 'scorre a destra e a sinistra' : 'scorre in su e in giù';
   const movement = isSmall(piece) ? 'va dappertutto' : alongLine;
-  const target = isHome(piece) ? 'a posto' : TARGETS[piece.kind];
+  const target = isHome(piece) ? 'a posto' : leavingOf(piece, exits)?.target ?? targetOf(piece);
   return [NAMES[piece.kind], `riga ${piece.row + 1}`, `colonna ${piece.col + 1}`, movement, target].filter(Boolean).join(', ');
 }
 

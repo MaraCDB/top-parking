@@ -27,7 +27,7 @@ export function createHintFinder({ createWorker, findHint }) {
       };
       worker.onerror = () => {
         dropWorker();
-        if (pending) settle(findHint(pending.pieces));
+        if (pending) settle(findHint(pending.pieces, pending.size));
       };
     } catch {
       dropWorker();
@@ -35,14 +35,14 @@ export function createHintFinder({ createWorker, findHint }) {
   };
 
   return {
-    ask(pieces) {
+    ask(pieces, size) {
       settle(undefined);
       request += 1;
       if (!worker && !isBroken) startWorker();
-      if (isBroken) return Promise.resolve(findHint(pieces));
+      if (isBroken) return Promise.resolve(findHint(pieces, size));
       return new Promise((resolve) => {
-        pending = { request, pieces, resolve };
-        worker.postMessage({ request, pieces });
+        pending = { request, pieces, size, resolve };
+        worker.postMessage({ request, pieces, size });
       });
     },
     cancel: () => settle(undefined),

@@ -9,7 +9,8 @@ export const NAMES = {
   scooter: 'Monopattino',
   cart: 'Carrello',
   cow: 'Mucca',
-  car: 'Auto',
+  car: 'Auto blu',
+  carGreen: 'Auto verde',
   teacher: 'Auto della maestra',
   taxi: 'Taxi',
   tub: 'Vasca con la papera',
@@ -31,6 +32,7 @@ export const VOICES = {
   cart: 'Largo alla spesa!',
   cow: 'Muuu!',
   car: 'Beep beep!',
+  carGreen: 'Pop pop!',
   teacher: 'Buongiorno!',
   taxi: 'Beep beep!',
   tub: 'Qua qua!',
@@ -53,7 +55,7 @@ export const TARGETS = {
   cow: 'deve andare sul prato',
 };
 
-const PAINT = { ambulance: '#ffffff', bus: '#ff8a3d', fire: '#e8483f', gelato: '#ffb3d1', car: '#4f9be8', teacher: '#ff6b6b', taxi: '#ffb52e', mint: '#5fcfa4' };
+const PAINT = { ambulance: '#ffffff', bus: '#ff8a3d', fire: '#e8483f', gelato: '#ffb3d1', car: '#4f9be8', carGreen: '#7fce5c', teacher: '#ff6b6b', taxi: '#ffb52e', mint: '#5fcfa4' };
 
 const wheels = (height) => [28, height - 48].map((y) => `<rect x="7" y="${y}" width="86" height="24" rx="8" fill="${INK}"/>`).join('');
 const lights = (height) => `<g stroke="${INK}" stroke-width="3"><ellipse cx="28" cy="14" rx="9" ry="6" fill="#fff6c2"/><ellipse cx="72" cy="14" rx="9" ry="6" fill="#fff6c2"/></g><rect x="20" y="${height - 14}" width="16" height="6" rx="3" fill="#d93a4a"/><rect x="64" y="${height - 14}" width="16" height="6" rx="3" fill="#d93a4a"/>`;

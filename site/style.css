@@ -11,17 +11,23 @@ button[aria-disabled="true"] { border-color: #6f7a99; color: #56607f; background
 .tag:active { transform: translateY(2px); box-shadow: 0 2px 0 #23264d66; }
 .tag svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 
-#game { display: grid; grid: "home message" auto "board board" minmax(0, 1fr) "news news" auto "footer footer" auto / 46px minmax(0, 1fr); gap: 8px; height: 100dvh; padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); overflow: hidden; }
+#game { position: relative; isolation: isolate; display: grid; grid: "home message" auto "board board" minmax(0, 1fr) "news news" auto "footer footer" auto / 46px minmax(0, 1fr); gap: 8px; height: 100dvh; padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); overflow: hidden; }
+#game.sky { background-position: 24% 1%, 88% 3%, 0 0; background-size: 11dvh auto, 9dvh auto, auto; }
+#play-city { position: absolute; left: 0; right: 0; z-index: -1; transform: translateY(-100%); }
+#play-scene { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+#play-scene svg { display: block; width: 100%; height: 100%; }
 #behind-result { display: contents; }
 #go-home { grid-area: home; align-self: center; padding: 0; }
-#message { grid-area: message; display: grid; place-items: center; min-height: 62px; margin: 0; text-align: center; font-size: 15px; line-height: 1.35; }
+#message { grid-area: message; z-index: 1; display: grid; place-items: center; min-height: 62px; margin: 0; padding: 6px 10px; border: 3px solid #23264d; border-radius: 14px; background: #fff; text-align: center; font-size: 15px; line-height: 1.35; }
 #message::before { content: attr(data-rule); visibility: hidden; }
 #message::before, #message span { grid-area: 1 / 1; }
+#message:has(span:empty) { visibility: hidden; }
 footer { grid-area: footer; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 #hint { min-width: 72px; }
 #next { min-width: 150px; min-height: 52px; border-color: #8f2114; background: #cf3320; color: #fff; font: 400 20px/1 "Bagel Fat One"; }
 
-#board { --margin: max(17px, min(8.2vw, 17px + (100vw - 320px) / 4)); grid-area: board; place-self: center; touch-action: none; width: min(100% + 20px - 2 * var(--margin), 560px); height: 100%; max-height: 670px; min-height: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#board-area { --room: 8px; grid-area: board; display: grid; grid-template: minmax(0, 62fr) auto minmax(0, 38fr) / minmax(0, 1fr); justify-items: center; min-height: 0; container-type: size; }
+#board { --margin: max(16px, min(8.2vw, 16px + (100vw - 320px) / 4)); grid-row: 2; width: min(100cqw + 20px - 2 * var(--margin), 560px, (100cqh - var(--room)) * var(--ratio)); aspect-ratio: var(--ratio); overflow: visible; justify-self: center; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 #board text { font-family: "Bagel Fat One"; }
 .vehicle { cursor: grab; outline: none; transition: transform .16s ease-out; }
 .vehicle.is-held { cursor: grabbing; transition: none; filter: drop-shadow(0 7px 0 #23264d55); }
@@ -37,7 +43,7 @@ footer { grid-area: footer; display: flex; flex-wrap: wrap; justify-content: cen
 #ghost .edge { fill: none; stroke: #fff; stroke-width: 14; }
 #ghost .dash { fill: none; stroke: #23264d; stroke-width: 6; stroke-dasharray: 18 12; animation: march .9s linear infinite; }
 @keyframes march { to { stroke-dashoffset: -30; } }
-.solid { transform: translateY(-8px); filter: drop-shadow(0 10px 0 var(--side)) drop-shadow(0 4px 0 #23264d); }
+.solid { transform: translateY(var(--lift)); filter: drop-shadow(0 var(--depth) 0 var(--side)) drop-shadow(0 var(--line) 0 #23264d); }
 .arm { transform-origin: 181px -28px; transition: transform .45s ease-out; }
 .is-open .arm { transform: rotate(-78deg); }
 
@@ -54,6 +60,7 @@ footer { grid-area: footer; display: flex; flex-wrap: wrap; justify-content: cen
 
 @media (max-width: 420px) { footer button { padding: 6px 8px; font-size: 13px; } }
 @media (max-width: 340px) {
+  #message { min-height: 70px; padding: 5px 6px; font-size: 13px; }
   footer { gap: 6px; }
   footer button { padding: 6px 5px; }
   #hint { min-width: 64px; }
@@ -61,9 +68,12 @@ footer { grid-area: footer; display: flex; flex-wrap: wrap; justify-content: cen
 }
 @media (orientation: landscape) {
   #game { grid: "board home message" auto "board news news" minmax(0, 1fr) "board footer footer" auto / minmax(0, 1fr) 46px minmax(0, min(34vw, 300px)); column-gap: 12px; }
-  #board { width: 100%; max-width: 560px; height: calc(100% + 20px - 2 * clamp(10px, 10px + (100dvh - 320px) / 4, 24px)); }
+  #board-area { --room: clamp(14px, 30cqh - 76.5px, 120px); }
   #news { align-self: end; }
   footer { display: grid; grid-template-columns: 1fr 1fr; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  #board-area { grid-template-rows: minmax(0, 85fr) auto minmax(0, 15fr); }
 }
 @media (prefers-reduced-motion: reduce) {
   .vehicle, .vehicle.is-leaving, .vehicle.is-small.is-held, .arm { transition: none; }

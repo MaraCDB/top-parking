@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHintFinder } from '../site/hint-finder.js';
-import { createPiece } from '../site/rules.js';
+import { EXIT, createPiece } from '../site/rules.js';
 
 function fakeWorker() {
   const worker = { sent: [], isTerminated: false };
@@ -58,6 +58,22 @@ test('the worker answers with the number of the request', async () => {
   globalThis.self = { postMessage: (message) => posted.push(message) };
   await import('../site/hint-worker.js');
   globalThis.self.onmessage({ data: { request: 7, pieces: [createPiece('ambulance', 'v', 3, 2)] } });
+  globalThis.self.onmessage({ data: { request: 8, pieces: [createPiece('fire', 'v', 3, 4, EXIT)], size: 6 } });
   delete globalThis.self;
-  assert.deepEqual(posted, [{ request: 7, move: { id: 'ambulance', row: 0, col: 2, isOut: true } }]);
+  assert.deepEqual(posted, [
+    { request: 7, move: { id: 'ambulance', row: 0, col: 2, isOut: true } },
+    { request: 8, move: { id: 'fire', row: 0, col: 4, isOut: true } },
+  ]);
+});
+
+test('the size of the board reaches the worker and the page', async () => {
+  const sizes = [];
+  const worker = fakeWorker();
+  const finder = createHintFinder({ createWorker: () => worker, findHint: (pieces, size) => sizes.push(size) });
+  const asked = finder.ask('one', 6);
+  assert.equal(worker.sent[0].size, 6);
+  worker.onerror();
+  await asked;
+  await finder.ask('two', 5);
+  assert.deepEqual(sizes, [6, 5]);
 });

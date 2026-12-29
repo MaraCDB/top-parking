@@ -1,31 +1,69 @@
+import { EXIT_COLUMNS } from '../rules.js';
 import { FENCES } from './fences.js';
 import { INK } from './vehicles.js';
 
-const POSTS_PER_SIDE = 11;
-const POST_GAP = 55.6;
-const POST_SCALE = 0.7;
-const FIRST_POST = -28;
-const LAST_POST = 528;
+const CELL = 100;
+const STROKE = 5;
 
-const road = `<rect x="196" y="-172" width="108" height="180" fill="#5d6685"/><path d="M196-172V-8M304-172V-8" stroke="${INK}" stroke-width="5"/><path d="M250-105v-42m-17 15l17-17 17 17" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`;
-const bays = Array.from({ length: 36 }, (_, index) => `M${(index % 6) * 100 - 11} ${Math.floor(index / 6) * 100}h22M${(index % 6) * 100} ${Math.floor(index / 6) * 100 - 11}v22`).join('');
+/** The fence around each size of car park: a bigger one has a narrower fence, so that its cells stay large. */
+const FRAMES = {
+  5: { edge: 52, posts: 11, firstPost: -28, scale: 0.7, lift: 8, side: 10, line: 4, sign: -92 },
+  6: { edge: 24.5, posts: 23, firstPost: -14.5, scale: 0.36, lift: 5, side: 6, line: 2, sign: -68 },
+};
+const SIGN_RADIUS = 34;
+const outerEdge = (size) => FRAMES[size].edge + STROKE / 2;
+const laneEnd = (size) => FRAMES[size].sign - SIGN_RADIUS - 6;
 
-/** Car park seen from above, with the given fence around it and the way out at the top. */
-export function drawGround(fence) {
-  const { ground, side, post } = FENCES[fence];
-  const drawPost = (x, y, index, step) => `<g transform="translate(${x} ${y}) scale(${POST_SCALE})">${post(index, step)}</g>`;
-  const posts = Array.from({ length: POSTS_PER_SIDE }, (_, step) => {
-    const place = FIRST_POST + step * POST_GAP;
-    const isBesideRoad = place < 175 || place > 325;
-    return drawPost(FIRST_POST, place, step, step) + drawPost(LAST_POST, place, step + 1, step) + drawPost(place, LAST_POST, step + 2, step)
-      + (isBesideRoad ? drawPost(place, FIRST_POST, step, step) : '');
-  }).join('');
-  return `<rect x="-52" y="-52" width="604" height="604" rx="34" fill="${ground}" stroke="${INK}" stroke-width="5"/>${road}<clipPath id="lot"><rect x="-6" y="-6" width="512" height="512" rx="14"/></clipPath><rect x="-6" y="-6" width="512" height="512" rx="14" fill="#6b7596" stroke="${INK}" stroke-width="5"/><rect x="199" y="-14" width="102" height="24" fill="#6b7596"/><path clip-path="url(#lot)" d="${bays}" stroke="#fff" stroke-opacity=".75" stroke-width="5" stroke-linecap="round"/><g class="solid" style="--side:${side}">${posts}</g>`;
+/** Box of the board drawing, from the far end of the ways out to the fence at the bottom. */
+export function viewOf(size) {
+  const edge = outerEdge(size);
+  const top = laneEnd(size);
+  return { left: -edge, top, width: size * CELL + 2 * edge, height: size * CELL + edge - top };
 }
 
-/** Barrier over the way out; it lifts when the board has the class `is-open`. */
-export function drawBarrier() {
-  return `<g class="barrier"><g class="arm"><rect x="190" y="-37" width="122" height="18" rx="9" fill="#fff" stroke="${INK}" stroke-width="5"/><path d="M216-35l-9 14M242-35l-9 14M268-35l-9 14M294-35l-9 14" stroke="#e8483f" stroke-width="11"/></g><rect x="164" y="-52" width="34" height="48" rx="9" fill="#ffe14d" stroke="${INK}" stroke-width="5"/><circle cx="181" cy="-28" r="7" fill="${INK}"/></g>`;
+const flame = '<path d="M0-29q5 11 13 17 11 9 11 22 0 20-24 20t-24-20q0-11 7-18 2 7 7 8 5-12 10-29z" fill="#e8483f"/><path d="M1 1q9 9 9 17 0 10-10 10t-10-10q0-5 3-8 2 3 4 3 2-6 4-12z" fill="#ffe14d"/>';
+const cross = '<path d="M-8-24h16v16h16v16h-16v16h-16v-16h-16v-16h16z" fill="#2f7fd6"/>';
+
+/** Colours and road sign of each way out: the same ones as the vehicle that uses it. */
+const EXIT_LOOKS = {
+  ambulance: { road: '#4f9be8', barrier: '#2f7fd6', sign: cross },
+  fire: { road: '#e8483f', barrier: '#e8483f', sign: flame },
+};
+const shiftOf = (kind) => (EXIT_COLUMNS[kind] - EXIT_COLUMNS.ambulance) * CELL;
+const isBeside = (place) => (kind) => place > 175 + shiftOf(kind) && place < 325 + shiftOf(kind);
+
+const drawRoad = (kind, size) => {
+  const top = laneEnd(size);
+  const { road, sign } = EXIT_LOOKS[kind];
+  return `<g transform="translate(${shiftOf(kind)} 0)"><rect x="196" y="${top}" width="108" height="${8 - top}" fill="${road}"/><path d="M196 ${top}V-8M304 ${top}V-8" stroke="${INK}" stroke-width="5"/><g transform="translate(250 ${FRAMES[size].sign})"><circle r="${SIGN_RADIUS}" fill="#fff" stroke="${INK}" stroke-width="4"/>${sign}</g></g>`;
+};
+const drawDoor = (kind) => `<g transform="translate(${shiftOf(kind)} 0)"><rect x="199" y="-14" width="102" height="24" fill="${EXIT_LOOKS[kind].road}"/><path d="M214 12l36-20 36 20" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const drawBays = (size) => Array.from({ length: (size + 1) ** 2 }, (_, index) => {
+  const x = (index % (size + 1)) * CELL;
+  const y = Math.floor(index / (size + 1)) * CELL;
+  return `M${x - 11} ${y}h22M${x} ${y - 11}v22`;
+}).join('');
+
+/** Car park seen from above, with the given fence around it and at the top the ways out of the given kinds. */
+export function drawGround(fence, size, exits) {
+  const { ground, side, post } = FENCES[fence];
+  const { edge, posts: count, firstPost, scale, lift, side: depth, line } = FRAMES[size];
+  const width = size * CELL;
+  const lastPost = width - firstPost;
+  const gap = (lastPost - firstPost) / (count - 1);
+  const drawPost = (x, y, index, step) => `<g transform="translate(${x} ${y}) scale(${scale})">${post(index, step)}</g>`;
+  const posts = Array.from({ length: count }, (_, step) => {
+    const place = firstPost + step * gap;
+    return drawPost(firstPost, place, step, step) + drawPost(lastPost, place, step + 1, step) + drawPost(place, lastPost, step + 2, step)
+      + (exits.some(isBeside(place)) ? '' : drawPost(place, firstPost, step, step));
+  }).join('');
+  return `<rect x="${-edge}" y="${-edge}" width="${width + 2 * edge}" height="${width + 2 * edge}" rx="34" fill="${ground}" stroke="${INK}" stroke-width="${STROKE}"/>${exits.map((kind) => drawRoad(kind, size)).join('')}<clipPath id="lot"><rect x="-6" y="-6" width="${width + 12}" height="${width + 12}" rx="14"/></clipPath><rect x="-6" y="-6" width="${width + 12}" height="${width + 12}" rx="14" fill="#6b7596" stroke="${INK}" stroke-width="5"/>${exits.map(drawDoor).join('')}<path clip-path="url(#lot)" d="${drawBays(size)}" stroke="#fff" stroke-opacity=".75" stroke-width="5" stroke-linecap="round"/><g class="solid" style="--side:${side};--lift:${-lift}px;--depth:${depth}px;--line:${line}px">${posts}</g>`;
+}
+
+/** Barrier over the way out of a vehicle; it lifts when it has the class `is-open`. */
+export function drawBarrier(kind) {
+  const { barrier } = EXIT_LOOKS[kind];
+  return `<g class="barrier" data-exit="${kind}" transform="translate(${shiftOf(kind)} 0)"><g class="arm"><rect x="190" y="-37" width="122" height="18" rx="9" fill="#fff" stroke="${INK}" stroke-width="5"/><path d="M216-35l-9 14M242-35l-9 14M268-35l-9 14M294-35l-9 14" stroke="${barrier}" stroke-width="11"/></g><rect x="164" y="-52" width="34" height="48" rx="9" fill="${barrier}" stroke="${INK}" stroke-width="5"/><circle cx="181" cy="-28" r="7" fill="#fff" stroke="${INK}" stroke-width="4"/></g>`;
 }
 
 /** Place drawn on the ground for a vehicle that has one. */

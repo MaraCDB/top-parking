@@ -1,11 +1,11 @@
 import { parseArgs } from 'node:util';
-import { EXIT_COLUMN, SIZE, VEHICLES, cellsOf, createPiece, isHome, isSmall, isSolved, putPiece } from '../site/rules.js';
+import { EXIT_COLUMNS, DEFAULT_SIZE, VEHICLES, cellsOf, createPiece, isHome, isSmall, isSolved, putPiece } from '../site/rules.js';
 import { countMoves, findHint } from '../site/search.js';
 import { firstLevelOf } from '../site/levels.js';
 
 const POSITIONS_LIMIT = 60000;
 const PLACING_TRIES = 60;
-const EXIT_CELLS = [EXIT_COLUMN, SIZE + EXIT_COLUMN];
+const EXIT_CELLS = [EXIT_COLUMNS.ambulance, DEFAULT_SIZE + EXIT_COLUMNS.ambulance];
 const UPRIGHT_ONLY = ['bus'];
 const FLAT_ONLY = ['sofa'];
 
@@ -40,16 +40,16 @@ function pickAxis(kind, pick) {
 
 function pickPiece(kind, pick) {
   const axis = pickAxis(kind, pick);
-  const places = SIZE + 1 - VEHICLES[kind].length;
-  if (kind === 'ambulance') return createPiece(kind, axis, places - 1 - pick(2), EXIT_COLUMN);
+  const places = DEFAULT_SIZE + 1 - VEHICLES[kind].length;
+  if (kind === 'ambulance') return createPiece(kind, axis, places - 1 - pick(2), EXIT_COLUMNS.ambulance);
   return axis === 'h'
-    ? createPiece(kind, axis, pick(SIZE), pick(places))
-    : createPiece(kind, axis, pick(places), pick(SIZE));
+    ? createPiece(kind, axis, pick(DEFAULT_SIZE), pick(places))
+    : createPiece(kind, axis, pick(places), pick(DEFAULT_SIZE));
 }
 
 function pickGoal(piece, pick) {
-  const places = SIZE + 1 - piece.length;
-  if (isSmall(piece)) return [pick(SIZE), pick(SIZE)];
+  const places = DEFAULT_SIZE + 1 - piece.length;
+  if (isSmall(piece)) return [pick(DEFAULT_SIZE), pick(DEFAULT_SIZE)];
   return piece.axis === 'h' ? [piece.row, pick(places)] : [pick(places), piece.col];
 }
 
@@ -106,7 +106,7 @@ const pick = createRandom(Number(values.seed));
 const end = performance.now() + Number(values.seconds) * 1000;
 while (performance.now() < end) {
   const pieces = createBoard(pick);
-  if (!pieces || countMoves(pieces, POSITIONS_LIMIT) !== wantedMoves) continue;
+  if (!pieces || countMoves(pieces, DEFAULT_SIZE, POSITIONS_LIMIT) !== wantedMoves) continue;
   const steps = solve(pieces);
   const still = cast.filter((kind) => !steps.some(({ id }) => id === kind));
   if (still.length > 1) continue;

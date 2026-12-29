@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { EXIT_COLUMN, SIZE, VEHICLES, canMoveTo, cellsOf, createPiece, isHome, isSolved, putPiece } from '../site/rules.js';
+import { EXIT_COLUMNS, DEFAULT_SIZE, COUNTED_KINDS, VEHICLES, canMoveTo, cellsOf, createPiece, isHome, isSolved, putPiece } from '../site/rules.js';
 import { countMoves, findHint } from '../site/search.js';
 import { LEVELS, firstLevelOf } from '../site/levels.js';
 
@@ -48,11 +48,11 @@ const atGoal = (piece) => ({ ...piece, row: piece.goal[0], col: piece.goal[1] })
 
 function assertInside({ row, col, length, axis }, message) {
   const [lastRow, lastCol] = axis === 'h' ? [row, col + length - 1] : [row + length - 1, col];
-  for (const place of [row, col, lastRow, lastCol]) assert.ok(Number.isInteger(place) && place >= 0 && place < SIZE, message);
+  for (const place of [row, col, lastRow, lastCol]) assert.ok(Number.isInteger(place) && place >= 0 && place < DEFAULT_SIZE, message);
 }
 
 function assertApart(pieces, taken, message) {
-  const cells = [...taken, ...pieces.flatMap(cellsOf)];
+  const cells = [...taken, ...pieces.flatMap((piece) => cellsOf(piece))];
   assert.equal(new Set(cells).size, cells.length, message);
 }
 
@@ -85,9 +85,9 @@ test('every level is valid', () => {
       if (goal && length > 1) assert.equal(axis === 'h' ? goal[0] : goal[1], axis === 'h' ? piece.row : piece.col, name);
     }
     assertApart(pieces, [], id);
-    assertApart(pieces.filter(({ goal }) => goal).map(atGoal), [EXIT_COLUMN, SIZE + EXIT_COLUMN], id);
+    assertApart(pieces.filter(({ goal }) => goal).map(atGoal), [EXIT_COLUMNS.ambulance, DEFAULT_SIZE + EXIT_COLUMNS.ambulance], id);
     const ambulance = pieces.find(({ kind }) => kind === 'ambulance');
-    assert.deepEqual([ambulance.axis, ambulance.col], ['v', EXIT_COLUMN], id);
+    assert.deepEqual([ambulance.axis, ambulance.col], ['v', EXIT_COLUMNS.ambulance], id);
     assert.equal(pieces.find(({ kind }) => kind === 'sofa')?.axis ?? 'h', 'h', id);
   }
 });
@@ -123,7 +123,7 @@ test('vehicles arrive on time', () => {
 
 test('one full run wins the first two pages', () => {
   assert.equal(countLevelsWith('ambulance'), 30);
-  for (const kind of Object.keys(VEHICLES)) {
+  for (const kind of COUNTED_KINDS) {
     assert.ok(countLevelsWith(kind) >= (APPEARANCES[kind] ?? 1), kind);
   }
 });

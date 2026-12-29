@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createPiece } from '../site/rules.js';
+import { EXIT, createPiece } from '../site/rules.js';
 import { createAttempt } from '../site/attempt.js';
 
 const LEVEL = {
@@ -79,4 +79,19 @@ test('a finished level accepts nothing more', () => {
   assert.equal(attempt.undo(), false);
   assert.equal(attempt.markHint(), false);
   assert.equal(attempt.moves, 3);
+});
+
+test('each barrier opens on its own', () => {
+  const attempt = createAttempt({
+    size: 6,
+    pieces: [createPiece('ambulance', 'v', 3, 2), createPiece('fire', 'v', 3, 4, EXIT), createPiece('taxi', 'h', 1, 1), createPiece('car', 'h', 2, 4)],
+  });
+  assert.equal(attempt.size, 6);
+  assert.equal(attempt.move('taxi', 1, 2).hasOpened, false);
+  assert.equal(attempt.move('taxi', 1, 4).hasOpened, true);
+  assert.equal(attempt.move('taxi', 1, 0).hasOpened, false);
+  assert.equal(attempt.move('car', 2, 0).hasOpened, true);
+  assert.equal(attempt.move('car', 2, 5), null);
+  const left = attempt.move('fire', 0, 4);
+  assert.deepEqual([left.hasLeft, left.isPlaced, left.isSolved], [true, false, false]);
 });

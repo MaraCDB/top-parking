@@ -1,6 +1,6 @@
 import { PAGES, collectNew, isFenceWon } from './awards.js';
 import { LEVELS } from './levels.js';
-import { VEHICLES } from './rules.js';
+import { COUNTED_KINDS } from './rules.js';
 
 /** Storage key of the saved game; fields may be added to the state, never renamed or removed. */
 export const SAVE_KEY = 'top-parking-v1';
@@ -27,7 +27,7 @@ function repairLevels(value) {
 
 function repairRides(value) {
   const saved = asRecord(value);
-  const known = Object.keys(VEHICLES).filter((kind) => Object.hasOwn(saved, kind));
+  const known = COUNTED_KINDS.filter((kind) => Object.hasOwn(saved, kind));
   return Object.fromEntries(known.map((kind) => [kind, asCount(saved[kind])]));
 }
 

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createPiece, canMoveTo, putPiece, isSolved } from '../site/rules.js';
+import { TRIAL_LEVELS } from '../fixtures/trial-levels.js';
+import { EXIT, createPiece, canMoveTo, putPiece, isSolved } from '../site/rules.js';
 import { countMoves, findHint } from '../site/search.js';
 
 const MOCKUP_LEVELS = [
@@ -14,23 +15,23 @@ const MOCKUP_LEVELS = [
     createPiece('dino', 'h', 1, 1), createPiece('banana', 'v', 0, 3)],
 ];
 
-function followHints(start) {
+function followHints(start, size) {
   let pieces = start;
   let moves = 0;
   while (!isSolved(pieces)) {
-    const { id, row, col, isOut } = findHint(pieces);
-    assert.ok(canMoveTo(pieces, id, row, col), `hint ${id} to ${row},${col} is not a legal move`);
+    const { id, row, col, isOut } = findHint(pieces, size);
+    assert.ok(canMoveTo(pieces, id, row, col, size), `hint ${id} to ${row},${col} is not a legal move`);
     pieces = putPiece(pieces, id, row, col);
     assert.equal(Boolean(pieces.find((piece) => piece.id === id).isOut), isOut);
     moves += 1;
-    assert.ok(moves <= 20, 'hints go round in circles');
+    assert.ok(moves <= 30, 'hints go round in circles');
   }
   return moves;
 }
 
 test('mockup levels need 4, 7, 9 and 11 moves', () => {
   assert.deepEqual(MOCKUP_LEVELS.map((pieces) => countMoves(pieces)), [4, 7, 9, 11]);
-  assert.deepEqual(MOCKUP_LEVELS.map(followHints), [4, 7, 9, 11]);
+  assert.deepEqual(MOCKUP_LEVELS.map((pieces) => followHints(pieces)), [4, 7, 9, 11]);
 });
 
 test('solved board has no hint', () => {
@@ -46,5 +47,16 @@ test('blocked board has no solution', () => {
 });
 
 test('search gives up past the position limit', () => {
-  assert.equal(countMoves(MOCKUP_LEVELS[3], 100), null);
+  assert.equal(countMoves(MOCKUP_LEVELS[3], 5, 100), null);
+});
+
+test('hints finish the boards with two exits in the fewest moves', () => {
+  assert.deepEqual(TRIAL_LEVELS.map(({ pieces, size }) => countMoves(pieces, size)), [14, 19, 20, 28]);
+  assert.deepEqual(TRIAL_LEVELS.map(({ pieces, size }) => followHints(pieces, size)), [14, 19, 20, 28]);
+});
+
+test('the wrong exit is no way out', () => {
+  assert.equal(countMoves([createPiece('ambulance', 'v', 3, 4)], 6), null);
+  assert.equal(countMoves([createPiece('ambulance', 'v', 3, 2), createPiece('fire', 'v', 3, 2, EXIT)], 6), null);
+  assert.equal(countMoves([createPiece('ambulance', 'v', 3, 2), createPiece('fire', 'v', 3, 4, EXIT)], 6), 2);
 });

@@ -1,7 +1,8 @@
-import { canMoveTo, isExitOpen, isHome, isSolved, putPiece } from './rules.js';
+import { DEFAULT_SIZE, canMoveTo, isHome, isSolved, putPiece, readyToLeave } from './rules.js';
 
 /** One try at a level: the current position, the slides made so far, undo and restart. */
 export function createAttempt(level) {
+  const size = level.size ?? DEFAULT_SIZE;
   let pieces = level.pieces;
   let history = [];
   let usedHint = false;
@@ -13,21 +14,22 @@ export function createAttempt(level) {
   };
 
   return {
+    size,
     get pieces() { return pieces; },
     get moves() { return history.filter(({ id }, index) => id !== history[index - 1]?.id).length; },
     get usedHint() { return usedHint; },
     get hasMoves() { return history.length > 0; },
     get isSolved() { return isSolved(pieces); },
     move(id, row, col) {
-      if (isSolved(pieces) || !canMoveTo(pieces, id, row, col)) return null;
-      const wasOpen = isExitOpen(pieces);
+      if (isSolved(pieces) || !canMoveTo(pieces, id, row, col, size)) return null;
+      const readyBefore = readyToLeave(pieces, size).map((piece) => piece.id);
       history.push({ id, pieces });
       show(putPiece(pieces, id, row, col));
       const moved = pieces.find((piece) => piece.id === id);
       return {
         hasLeft: Boolean(moved.isOut),
         isPlaced: Boolean(moved.goal) && isHome(moved),
-        hasOpened: !wasOpen && isExitOpen(pieces),
+        hasOpened: readyToLeave(pieces, size).some((piece) => !readyBefore.includes(piece.id)),
         isSolved: isSolved(pieces),
       };
     },

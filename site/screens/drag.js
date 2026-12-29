@@ -1,4 +1,4 @@
-import { SIZE, isSmall, rangeOf, reachableCells } from '../rules.js';
+import { isSmall, rangeOf, reachableCells } from '../rules.js';
 
 /** Side of a cell in the units of the board drawing. */
 export const CELL = 100;
@@ -13,12 +13,12 @@ export function createDrag(attempt, id, point) {
   let place = { row: piece.row, col: piece.col };
 
   if (isSmall(piece)) {
-    const cells = new Set(reachableCells(attempt.pieces, piece));
+    const cells = new Set(reachableCells(attempt.pieces, piece, attempt.size));
     return {
       move({ x, y }) {
         const row = Math.floor(y / CELL);
         const col = Math.floor(x / CELL);
-        if (col >= 0 && col < SIZE && cells.has(row * SIZE + col)) place = { row, col };
+        if (col >= 0 && col < attempt.size && cells.has(row * attempt.size + col)) place = { row, col };
         return place;
       },
       drop: () => place,
@@ -26,7 +26,7 @@ export function createDrag(attempt, id, point) {
   }
 
   const [line, direction] = piece.axis === 'h' ? ['col', 'x'] : ['row', 'y'];
-  const { min, max } = rangeOf(attempt.pieces, piece);
+  const { min, max } = rangeOf(attempt.pieces, piece, attempt.size);
   return {
     move(now) {
       const wanted = piece[line] + (now[direction] - point[direction]) / CELL;

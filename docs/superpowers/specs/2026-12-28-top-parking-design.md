@@ -52,28 +52,31 @@ Riuscito vuol dire: un bambino di 7 anni capisce da solo che cosa fare, non rest
 
 ## 4. Regole del gioco
 
-- Griglia 5x5, circondata da un recinto. Un'uscita con sbarra in alto, nella colonna 2 (contando da 0).
+- Griglia quadrata, circondata da un recinto. Ogni livello dice quanto è grande: 5x5, se non dice niente, oppure 6x6.
+- Le uscite stanno in alto e sono al massimo due, ognuna con la sua sbarra e la sua strada fino alla via. Quella blu con la croce è dell'ambulanza, nella colonna 2 (contando da 0); quella rossa con la fiamma è dei pompieri, nella colonna 4. Ogni mezzo esce solo dalla sua: per tutti gli altri è un muro. La rossa c'è solo nei livelli in cui i pompieri devono uscire. (Deciso da Mara il 2026-12-29.)
+- Nei dati del livello il mezzo che deve uscire ha per meta `EXIT`; l'ambulanza esce sempre, anche senza scriverlo.
 - I mezzi lunghi 2 o 3 caselle scorrono solo nella loro direzione. Quelli da 1 casella vanno ovunque, attraverso caselle libere vicine per lato.
 - Nessuno passa sopra un altro.
-- L'ambulanza è lunga 2, è verticale e sta nella colonna 2. Quando può arrivare alla riga 0 la sbarra si alza; se ci arriva, esce e libera la griglia.
+- Chi deve uscire è verticale e sta nella colonna della sua uscita. Quando può arrivare alla riga 0 la sua sbarra si alza; se ci arriva, esce e libera la griglia.
 - I mezzi con un posto hanno una meta disegnata a terra. Arrivati, mostrano una spunta, ma si possono ancora spostare.
-- Il livello finisce quando l'ambulanza è uscita e ogni mezzo con una meta è sulla sua meta, in qualsiasi ordine.
+- Il livello finisce quando chi deve uscire è uscito e ogni mezzo con una meta è sulla sua meta, in qualsiasi ordine.
 - In un livello c'è al massimo un mezzo per tipo **[proposta]**. L'ambulanza c'è sempre.
-- Non esistono vicoli ciechi: ogni spostamento si può rifare al contrario, e l'uscita dell'ambulanza libera soltanto spazio.
+- Non esistono vicoli ciechi: ogni spostamento si può rifare al contrario, e l'uscita di un mezzo libera soltanto spazio.
 
 ### I 17 mezzi
 
 | Codice | Mezzo | Caselle | Meta |
 |---|---|---|---|
-| `ambulance` | ambulanza | 2 | fuori dalla sbarra |
+| `ambulance` | ambulanza | 2 | fuori dalla sbarra blu |
 | `bus` | autobus | 3 | fermata |
-| `fire` | camion dei pompieri | 3 | idranti |
+| `fire` | camion dei pompieri | 3 | idranti, oppure fuori dalla sbarra rossa |
 | `gelato` | furgone dei gelati | 2 | ombrelloni |
 | `bike` | bicicletta | 1 | rastrelliera |
 | `scooter` | monopattino | 1 | il suo posto |
 | `cart` | carrello della spesa | 1 | posto dei carrelli |
 | `cow` | mucca | 1 | prato |
-| `car` | auto | 2 | nessuna |
+| `car` | auto blu | 2 | nessuna |
+| `carGreen` | auto verde, uguale a quella blu | 2 | nessuna |
 | `teacher` | auto della maestra, arcobaleno con una mela sul tetto | 2 | nessuna |
 | `taxi` | taxi | 2 | nessuna |
 | `tub` | vasca con la papera | 2 | nessuna |
@@ -82,6 +85,8 @@ Riuscito vuol dire: un bambino di 7 anni capisce da solo che cosa fare, non rest
 | `hotdog` | hot dog gigante | 3 | nessuna |
 | `banana` | banana | 3 | nessuna |
 | `penguin` | pinguino | 1 | nessuna |
+
+I mezzi restano 17: l'auto verde serve ai livelli affollati e nei premi conta come auto, quindi "Ci siamo tutti" non cambia **[proposta]**.
 
 Nomi, frasi dei fumetti e disegni sono quelli di `mockup/art.js`, già approvati. Il carrello non è nel mockup: disegno e cartello approvati da Mara il 2026-12-29.
 
@@ -128,7 +133,8 @@ Nomi, frasi dei fumetti e disegni sono quelli di `mockup/art.js`, già approvati
 ## 6. Schermate
 
 - **Home**, approvata: logo sopra il pezzo di città con il cielo, piazzale visto dall'alto, "Gioca" e, in alto, "Torna al Lab" e schermo intero. In verticale un parcheggio, in orizzontale due ai lati di "Gioca". Le auto parcheggiate sono solo decorazione.
-- **Gioco**: frase in alto, griglia, e in basso Annulla, Aiuto, Ricomincia, Livelli e Album. Una casetta porta alla home. Quando si prende un mezzo compare il suo fumetto. Se una meta è coperta da un altro mezzo, un segno la ricorda. Dopo gli obiettivi del livello resta la frase del mockup: "I mezzi lunghi scorrono, i piccoli vanno dappertutto." La plancia non tocca mai i bordi dello schermo: fra il recinto e il lato restano circa 16 px a 320 px di larghezza, almeno 24 px a 375 e almeno l'8% per lato sugli schermi verticali più larghi. In orizzontale resta un margine anche sopra e sotto. La plancia con il recinto è larga al massimo circa 560 px. (Deciso da Mara il 2026-12-29.)
+- **Gioco**: frase in alto, griglia, e in basso Annulla, Aiuto, Ricomincia, Livelli e Album. Una casetta porta alla home. Quando si prende un mezzo compare il suo fumetto. Se una meta è coperta da un altro mezzo, un segno la ricorda. La frase sta in un riquadro bianco come i pulsanti. Dopo gli obiettivi, nei livelli da 1 a 15 resta quella del mockup: "I mezzi lunghi scorrono, i piccoli vanno dappertutto." Dal 16 non c'è più **[proposta]**. Il primo livello con due uscite comincia con "Ora le uscite sono due: ambulanza al blu, pompieri al rosso." e, quando le uscite sono due, frase, Aiuto e fumetti dicono quale. La plancia non tocca mai i bordi dello schermo: fra il recinto e il lato restano circa 16 px a 320 px di larghezza, almeno 24 px a 375 e almeno l'8% per lato sugli schermi verticali più larghi. In orizzontale resta un margine anche sopra e sotto. La plancia con il recinto è larga al massimo circa 560 px. (Deciso da Mara il 2026-12-29.)
+- **Sfondo del gioco**: lo stesso mondo della home e dei Livelli. In alto cielo e città, poi la siepe e la via, dove arrivano le strade delle uscite; intorno al parcheggio un prato con pochi alberi, cespugli e fiori, fermi e sempre lontani da mezzi, frase e pulsanti. Con il telefono in orizzontale l'altezza basta per la via e un filo di siepe: cielo e città non si vedono. (Sfondo deciso da Mara il 2026-12-29.)
 - **Livelli**: vedi sopra. È l'unica schermata senza mockup, quindi Mara la prova appena esiste. Ha lo stesso mondo della home: cielo, città, siepe e strada, e sotto un grande parcheggio dove ogni livello è un posto numerato, con prato, alberi e fiori intorno. (Deciso da Mara il 2026-12-29.)
 - **Album**: 4 pagine da 6 figurine, quanto manca a ognuna, e il recinto della pagina.
 - **Suono**: un altoparlante nella home e nel gioco.
@@ -206,8 +212,8 @@ Stesso schema di Il vaso di Vasco e Top-Pet: `iframe` dello stesso sito con `ind
 
 ## 11. Prove
 
-- **Automatiche:** regole, conteggio delle mosse, Aiuto (seguendolo si finisce ogni livello nel minimo), 30 livelli, premi, salvataggio e riparazione, elenco dei file senza rete, messaggi della modalità incorporata.
-- **Nel browser:** 320x568, 375x812, 812x375, finto telefono e console a 1440x900; dito, mouse, tastiera e tasti della console.
+- **Automatiche:** regole, conteggio delle mosse, Aiuto (seguendolo si finisce ogni livello nel minimo), 30 livelli, premi, salvataggio e riparazione, griglia 6x6 e due uscite, elenco dei file senza rete, messaggi della modalità incorporata.
+- **Nel browser:** 320x568, 375x812, 768x1024, 812x375, finto telefono e console a 1440x900; dito, mouse, tastiera e tasti della console.
 - **Di Mara, su un telefono vero:** trascinamento, velocità dell'Aiuto, installazione e uso senza rete. Finora niente è stato provato su un telefono vero.
 
 La costruzione si ferma tre volte per farla provare a Mara: gioco con i 30 livelli, suoni, gioco completo prima di pubblicare.

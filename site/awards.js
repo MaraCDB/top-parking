@@ -1,6 +1,5 @@
-import { VEHICLES } from './rules.js';
+import { COUNTED_KINDS, VEHICLES } from './rules.js';
 
-const KINDS = Object.keys(VEHICLES);
 const TOUR_MOVES = 40;
 
 const countLevels = ({ levels }, goal) => Object.values(levels).filter((level) => level[goal]).length;
@@ -23,7 +22,7 @@ export const PAGES = [
     rides('sofa', 'Non svegliarlo', 'Finisci 5 livelli con il divano', 5),
     rides('dino', 'Preistoria', 'Finisci 5 livelli con il dinosauro', 5),
     rides('scooter', 'Piccolo ma veloce', 'Sistema 5 monopattini', 5),
-    award('everyone', 'Ci siamo tutti', 'Incontra tutti i mezzi', KINDS.length, (state) => KINDS.filter((kind) => state.rides[kind]).length),
+    award('everyone', 'Ci siamo tutti', 'Incontra tutti i mezzi', COUNTED_KINDS.length, (state) => COUNTED_KINDS.filter((kind) => state.rides[kind]).length),
   ] },
   { id: 'levels', name: 'Livelli', color: '#8fd9a8', fence: 'sunflowers', awards: [
     award('started', 'Si comincia', 'Supera 5 livelli', 5, (state) => Object.keys(state.levels).length),
@@ -57,7 +56,10 @@ export function describe(state, { text, target, count, unit }) {
 /** State after a finished level: a replay counts again for vehicles and moves, once for the level goals. */
 export function recordWin(state, { level, moves, usedHint }) {
   const ridesNow = { ...state.rides };
-  for (const { kind } of level.pieces) ridesNow[kind] = (ridesNow[kind] ?? 0) + 1;
+  for (const { kind } of level.pieces) {
+    const counted = VEHICLES[kind].countsAs ?? kind;
+    ridesNow[counted] = (ridesNow[counted] ?? 0) + 1;
+  }
   const before = state.levels[level.id];
   const finished = {
     alone: Boolean(before?.alone) || !usedHint,

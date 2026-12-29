@@ -25,9 +25,10 @@ export function drawAsphalt(centerX, half, top, bottom) {
 /** White lines between the parking bays. */
 export const drawBayLines = (path) => `<path d="${path}" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`;
 
-/** Winding road along the whole width, around `y`, with a crossing. */
-export function drawRoad(width, y) {
-  const path = `M-60 ${y + 14}C${width * 0.25} ${y + 14} ${width * 0.3} ${y - 14} ${width * 0.55} ${y - 12}S${width * 0.85} ${y + 14} ${width + 60} ${y + 10}`;
+/** Road along the whole width, around `y`: it winds by `bend` and may have a crossing. */
+export function drawRoad(width, y, { bend = 14, hasCrossing = true } = {}) {
+  const path = `M-60 ${y + bend}C${width * 0.25} ${y + bend} ${width * 0.3} ${y - bend} ${width * 0.55} ${y - 0.86 * bend}S${width * 0.85} ${y + bend} ${width + 60} ${y + 0.71 * bend}`;
   const stripes = [-24, -12, 0, 12, 24].map((offset) => `M-20 ${offset}H20`).join('');
-  return `<g fill="none"><path d="${path}" stroke="#e6f2c9" stroke-width="82"/><path d="${path}" stroke="#5f6278" stroke-width="68"/><path d="${path}" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="24 24"/><path d="M-26 0H26" transform="translate(${width * 0.55} ${y - 12})" stroke="#5f6278" stroke-width="66"/><path d="${stripes}" transform="translate(${width * 0.55} ${y - 12})" stroke="#fff" stroke-width="7"/></g>`;
+  const crossing = `<path d="M-26 0H26" transform="translate(${width * 0.55} ${y - 0.86 * bend})" stroke="#5f6278" stroke-width="66"/><path d="${stripes}" transform="translate(${width * 0.55} ${y - 0.86 * bend})" stroke="#fff" stroke-width="7"/>`;
+  return `<g fill="none"><path d="${path}" stroke="#e6f2c9" stroke-width="82"/><path d="${path}" stroke="#5f6278" stroke-width="68"/><path d="${path}" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="24 24"/>${hasCrossing ? crossing : ''}</g>`;
 }
