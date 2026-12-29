@@ -1,5 +1,5 @@
 import { LANDSCAPE_HEIGHT, PORTRAIT_HEIGHT, drawScene } from '../art/scene.js';
-import { hasProgress, resetState } from '../save.js';
+import { resetState } from '../save.js';
 import { createResetBox } from './reset-box.js';
 
 const WIDE_RATIO = 1.8;
@@ -26,11 +26,7 @@ export function createHomeScreen({ root, store, mode, onPlay, onExit }) {
   leaveButton.hidden = mode !== 'embedded';
   leaveButton.addEventListener('click', () => onExit());
 
-  const offerReset = () => resetBox.setOffered(mode !== 'embedded' && hasProgress(store.get()));
-  const focus = () => {
-    offerReset();
-    playButton.focus({ preventScroll: true });
-  };
+  const focus = () => playButton.focus({ preventScroll: true });
   const resetBox = createResetBox({
     root,
     onReset() {
@@ -38,7 +34,7 @@ export function createHomeScreen({ root, store, mode, onPlay, onExit }) {
       focus();
     },
   });
-  offerReset();
+  resetBox.setOffered(mode !== 'embedded');
 
   return {
     /** Puts the keyboard on "Gioca". */

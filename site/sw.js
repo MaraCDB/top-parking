@@ -1,4 +1,4 @@
-const CACHE = 'top-parking-1';
+const CACHE = 'top-parking-2';
 const FILES = [
   './', 'album.css', 'device.css', 'home.css', 'index.html', 'levels.css', 'manifest.webmanifest', 'style.css',
   'attempt.js', 'awards.js', 'controls.js', 'device.js', 'embed.js', 'game-sounds.js', 'game.js', 'hint-finder.js', 'hint-worker.js', 'levels.js', 'navigation.js', 'rules.js', 'save.js', 'search.js', 'sounds.js',
