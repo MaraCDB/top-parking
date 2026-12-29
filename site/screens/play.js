@@ -88,7 +88,8 @@ export function createPlayScreen({ root, store, hintFinder, isMotionReduced, onE
 
   const card = createResultCard({
     show() {
-      find('#result-text').textContent = winText(attempt.moves, levelIndex === LEVELS.length - 1);
+      const { id, best } = LEVELS[levelIndex];
+      find('#result-text').textContent = winText({ moves: attempt.moves, best, isExact: store.get().levels[id].exact, isLast: levelIndex === LEVELS.length - 1 });
       announcer.showAll();
       find('#result-news').append(prizes);
       behindResult.inert = true;

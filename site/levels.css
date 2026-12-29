@@ -20,6 +20,8 @@
 .mark { position: absolute; right: -5px; bottom: -5px; width: 20px; height: 20px; fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .is-tick { stroke: #fff; }
 .is-tick circle { fill: #2f8f5b; }
+.is-target { right: auto; left: -5px; stroke: #d8433f; }
+.is-target circle { fill: #fff; }
 .is-padlock { right: 1px; bottom: 1px; width: 14px; height: 14px; stroke: #465070; }
 .is-padlock rect { fill: #465070; }
 

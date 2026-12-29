@@ -75,10 +75,12 @@ export function hintText(piece, move, exits = []) {
   return `${NAMES[piece.kind]}: ${way}.`;
 }
 
-/** Sentence shown when a level is finished; the last level has its own. */
-export function winText(moves, isLast) {
-  if (isLast) return 'Hai sistemato tutti i parcheggi!';
-  return `Tutto a posto!\nHai fatto ${moves} ${moves === 1 ? 'mossa' : 'mosse'}.`;
+/** Sentence shown when a level is finished: the moves made, then the fewest possible or, when nothing can be saved, whether the target is won; the last level has its own title. */
+export function winText({ moves, best, isExact, isLast }) {
+  const title = isLast ? 'Hai sistemato tutti i parcheggi!' : 'Tutto a posto!';
+  const count = `Hai fatto ${moves}\u00a0${moves === 1 ? 'mossa' : 'mosse'}`;
+  if (moves > best) return `${title}\n${count}.\nSi può fare in ${best}.`;
+  return isExact ? `${title}\n${count}: neanche una di troppo!` : `${title}\n${count}.\nPer il bersaglio riprova senza Aiuto.`;
 }
 
 const targetOf = ({ kind, leaves, goal }) => (leaves || goal ? TARGETS[kind] : undefined);

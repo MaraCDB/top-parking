@@ -1,5 +1,5 @@
 import { drawLevelsScene } from '../art/levels-scene.js';
-import { PADLOCK, TICK } from '../art/marks.js';
+import { PADLOCK, TARGET, TICK } from '../art/marks.js';
 import { LANDSCAPE_HEIGHT, PORTRAIT_HEIGHT } from '../art/scene.js';
 import { LEVELS } from '../levels.js';
 import { isLevelOpen, nextLevel } from '../save.js';
@@ -8,14 +8,16 @@ const SCENE_PART = 0.54;
 const GROUP_SIZE = 5;
 
 function levelButton(state, { id }, index) {
-  const isFinished = Boolean(state.levels[id]);
+  const finished = state.levels[id];
+  const isFinished = Boolean(finished);
   const isOpen = isLevelOpen(state, index);
-  const [status, mark] = isFinished ? ['finito', TICK] : isOpen ? ['da fare', ''] : ['chiuso', PADLOCK];
+  const done = finished?.exact ? ['finito con il minor numero di mosse', TICK + TARGET] : ['finito', TICK];
+  const [status, mark] = isFinished ? done : isOpen ? ['da fare', ''] : ['chiuso', PADLOCK];
   const group = `group-${Math.floor(index / GROUP_SIZE) + 1}`;
   return `<button type="button" data-level="${index}" class="${group}${isOpen && !isFinished ? ' is-todo' : ''}" aria-label="Livello ${index + 1}, ${status}"${isOpen ? '' : ' aria-disabled="true"'}>${index + 1}${mark}</button>`;
 }
 
-/** The buttons of all the levels, coloured in groups of five: finished with a tick, to do with the number alone, closed with a padlock. */
+/** The buttons of all the levels, coloured in groups of five: finished with a tick, and a target when done in the fewest moves without help, to do with the number alone, closed with a padlock. */
 export function levelsHtml(state) {
   return LEVELS.map((level, index) => levelButton(state, level, index)).join('');
 }

@@ -27,6 +27,15 @@ test('levels show three states', () => {
   assert.deepEqual(statusesAfter(30), Array(30).fill('finito'));
 });
 
+test('only the levels done in the fewest moves have a target', () => {
+  const state = stateAfter(3);
+  state.levels[LEVELS[1].id] = { alone: true, exact: true };
+  const buttons = levelsHtml(state).match(/<button.*?<\/button>/gs);
+  assert.deepEqual(buttons.flatMap((button, index) => (button.includes('is-target') ? [index] : [])), [1]);
+  assert.match(buttons[1], /is-tick/);
+  assert.match(buttons[1], /aria-label="Livello 2, finito con il minor numero di mosse"/);
+});
+
 test('levels change colour every five and only the next one is yellow', () => {
   const classes = [...levelsHtml(stateAfter(7)).matchAll(/ class="(group[^"]*)"/g)].map(([, names]) => names);
   const groups = Array.from({ length: 6 }, (_, group) => Array(5).fill(`group-${group + 1}`)).flat();

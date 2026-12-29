@@ -96,10 +96,14 @@ test('hint text', () => {
   assert.equal(hintText({ kind: 'bike', row: 3, col: 0 }, { row: 2, col: 2 }), 'Bicicletta: 1 casella in su e 2 caselle a destra.');
 });
 
-test('win text counts the moves and closes the last level', () => {
-  assert.equal(winText(1, false), 'Tutto a posto!\nHai fatto 1 mossa.');
-  assert.equal(winText(12, false), 'Tutto a posto!\nHai fatto 12 mosse.');
-  assert.equal(winText(12, true), 'Hai sistemato tutti i parcheggi!');
+test('win text counts the moves and tells the fewest possible', () => {
+  const level = { best: 9, isExact: false, isLast: false };
+  assert.equal(winText({ ...level, moves: 12 }), 'Tutto a posto!\nHai fatto 12\u00a0mosse.\nSi può fare in 9.');
+  assert.equal(winText({ ...level, moves: 12, isExact: true }), 'Tutto a posto!\nHai fatto 12\u00a0mosse.\nSi può fare in 9.');
+  assert.equal(winText({ ...level, moves: 9, isExact: true }), 'Tutto a posto!\nHai fatto 9\u00a0mosse: neanche una di troppo!');
+  assert.equal(winText({ ...level, moves: 9 }), 'Tutto a posto!\nHai fatto 9\u00a0mosse.\nPer il bersaglio riprova senza Aiuto.');
+  assert.equal(winText({ ...level, moves: 1, best: 1, isExact: true }), 'Tutto a posto!\nHai fatto 1\u00a0mossa: neanche una di troppo!');
+  assert.equal(winText({ ...level, moves: 12, isLast: true }), 'Hai sistemato tutti i parcheggi!\nHai fatto 12\u00a0mosse.\nSi può fare in 9.');
 });
 
 test('a vehicle is described with name, position, movement and target', () => {
