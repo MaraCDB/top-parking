@@ -1,12 +1,14 @@
 import { drawBadge, drawBarrier, drawBubble, drawGoal, drawGround, viewOf } from '../art/ground.js';
+import { drawSticker } from '../art/stickers.js';
 import { drawCheck, drawPiece } from '../art/vehicles.js';
 import { createAttempt } from '../attempt.js';
 import { collectNew, recordWin } from '../awards.js';
 import { LEVELS } from '../levels.js';
 import { cellsOf, isHome, isSmall, isSolved, readyToLeave } from '../rules.js';
+import { createAnnouncer } from './announcer.js';
 import { CELL, createDrag, createPointerFollower } from './drag.js';
 import { createPlayBackground } from './play-background.js';
-import { awardTexts, exitText, exitsOf, hintText, levelText, vehicleLabel, voiceOf, winText } from './play-texts.js';
+import { announcementsOf, exitText, exitsOf, hintText, levelText, vehicleLabel, voiceOf, winText } from './play-texts.js';
 import { createResultCard } from './result-card.js';
 
 export { createDrag, hintText };
@@ -51,7 +53,7 @@ const preventFling = (event) => event.preventDefault();
 
 /**
  * The game board with its buttons, inside `root`.
- * `onEvent(name, detail)` tells what happens (pick, drop, home, barrier, leave, win, sticker); `onOpen(name)` asks for another screen.
+ * `onEvent(name, detail)` tells what happens (pick, drop, home, barrier, leave, win, sticker); `onOpen(name, page)` asks for another screen, the album at a given page.
  */
 export function createPlayScreen({ root, store, hintFinder, onEvent, onOpen }) {
   const find = (selector) => root.querySelector(selector);
@@ -69,7 +71,6 @@ export function createPlayScreen({ root, store, hintFinder, onEvent, onOpen }) {
   let heldId = null;
   let isAsking = false;
   let bubbleTimer;
-  let shownAwards = [];
 
   const elementOf = (id) => board.querySelector(`[data-id="${id}"]`);
   const pieceOf = (id) => attempt.pieces.find((piece) => piece.id === id);
@@ -84,7 +85,7 @@ export function createPlayScreen({ root, store, hintFinder, onEvent, onOpen }) {
   const card = createResultCard({
     show() {
       find('#result-text').textContent = winText(attempt.moves, levelIndex === LEVELS.length - 1);
-      find('#result-text').after(prize);
+      find('#result-news').append(prize);
       behindResult.inert = true;
       resultLayer.hidden = false;
       find('#next').focus({ preventScroll: true });
@@ -168,25 +169,26 @@ export function createPlayScreen({ root, store, hintFinder, onEvent, onOpen }) {
     update();
   };
 
-  const announce = (awards) => {
-    if (!awards.length) return;
-    shownAwards = [...shownAwards, ...awards];
-    const { heading, titles, fence } = awardTexts(store.get(), shownAwards);
-    prize.innerHTML = `${heading}<b>${titles}</b>${fence}`;
-    prize.hidden = false;
-    onEvent('sticker', { ids: awards.map(({ id }) => id) });
-  };
-
-  const dismissAwards = () => {
-    shownAwards = [];
-    prize.replaceChildren();
-    prize.hidden = true;
-  };
+  const announcer = createAnnouncer({
+    show(announcement) {
+      prize.hidden = !announcement;
+      if (!announcement) {
+        prize.replaceChildren();
+        delete prize.dataset.award;
+        return;
+      }
+      const { id, page, heading, title, fence } = announcement;
+      const isNew = prize.dataset.award !== id;
+      Object.assign(prize.dataset, { award: id, page });
+      prize.innerHTML = `${drawSticker(id)}<span>${heading}<b>${title}</b>${fence}</span>`;
+      if (isNew) onEvent('sticker', { id });
+    },
+  });
 
   const save = (changed) => {
     const { state, awards } = collectNew(changed);
     store.set(state);
-    announce(awards);
+    announcer.add(announcementsOf(state, awards));
   };
 
   const countUse = (counter) => save({ ...store.get(), [counter]: store.get()[counter] + 1 });
@@ -218,7 +220,7 @@ export function createPlayScreen({ root, store, hintFinder, onEvent, onOpen }) {
       const drag = id ? createDrag(attempt, id, toBoard(event)) : null;
       if (!drag) return null;
       cancelHint();
-      dismissAwards();
+      announcer.dismiss();
       heldId = id;
       elementOf(id).classList.add('is-held');
       board.setPointerCapture(event.pointerId);
@@ -270,7 +272,7 @@ export function createPlayScreen({ root, store, hintFinder, onEvent, onOpen }) {
     card.close();
     render();
     if (wasSolved) {
-      dismissAwards();
+      announcer.dismiss();
       focusBoard();
     }
     if (hadMoves) countUse('restarts');
@@ -281,7 +283,7 @@ export function createPlayScreen({ root, store, hintFinder, onEvent, onOpen }) {
     const level = LEVELS[index];
     attempt = createAttempt(level);
     card.close();
-    dismissAwards();
+    announcer.dismiss();
     message.dataset.rule = levelText(LEVELS, index);
     board.setAttribute('aria-label', `Parcheggio, livello ${index + 1}`);
     const view = viewOf(attempt.size);
@@ -308,7 +310,7 @@ export function createPlayScreen({ root, store, hintFinder, onEvent, onOpen }) {
     if (pointer.isHolding) return;
     const result = moveWithArrow(attempt, id, event.key);
     if (!result) return;
-    dismissAwards();
+    announcer.dismiss();
     showMove(id, result);
   });
   undoButton.addEventListener('click', undo);
@@ -318,6 +320,7 @@ export function createPlayScreen({ root, store, hintFinder, onEvent, onOpen }) {
   find('#go-home').addEventListener('click', () => onOpen('home'));
   find('#open-levels').addEventListener('click', () => onOpen('levels'));
   find('#open-album').addEventListener('click', () => onOpen('album'));
+  prize.addEventListener('click', () => onOpen('album', Number(prize.dataset.page)));
 
   return {
     /** Opens a level from its beginning. */
@@ -327,11 +330,13 @@ export function createPlayScreen({ root, store, hintFinder, onEvent, onOpen }) {
     /** Shows again the attempt left with `stop`, as it was. */
     resume() {
       render();
+      announcer.resume();
       if (attempt.isSolved) card.open();
       else focusBoard();
     },
     /** Lets go of the held vehicle, without moving it, and forgets the hint being searched and the result card. */
     stop() {
+      announcer.pause();
       card.close();
       if (pointer.isHolding) {
         pointer.cancel();

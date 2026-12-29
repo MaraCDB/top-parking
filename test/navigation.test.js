@@ -8,6 +8,7 @@ function setUp({ levelUnderway = null } = {}) {
   const screens = {
     home: { focus: note('focus home') },
     levels: { render: note('list') },
+    album: { open: note('album') },
     play: { start: note('start'), resume: note('resume'), stop: note('stop'), levelUnderway },
   };
   const navigation = createNavigation({ show: note('show'), screens });
@@ -65,4 +66,26 @@ test('the home forgets the level under way', () => {
     navigation.startLevel(4);
     assert.deepEqual(takeCalls(), ['show game', 'start 4']);
   });
+});
+
+test('the album opened from the game gives back the attempt', () => {
+  const { navigation, takeCalls } = setUp({ levelUnderway: 4 });
+  navigation.openFromGame('album', 2);
+  assert.deepEqual(takeCalls(), ['stop', 'show album', 'album 2']);
+  navigation.closeAlbum();
+  assert.deepEqual(takeCalls(), ['show game', 'resume']);
+});
+
+test('the album opened from the levels goes back there and keeps the level under way', () => {
+  const { navigation, takeCalls } = setUp({ levelUnderway: 4 });
+  navigation.openFromGame('album');
+  navigation.closeAlbum();
+  navigation.openFromGame('levels');
+  takeCalls();
+  navigation.openAlbumFromLevels();
+  assert.deepEqual(takeCalls(), ['show album', 'album']);
+  navigation.closeAlbum();
+  assert.deepEqual(takeCalls(), ['show levels', 'list']);
+  navigation.startLevel(4);
+  assert.deepEqual(takeCalls(), ['show game', 'resume']);
 });

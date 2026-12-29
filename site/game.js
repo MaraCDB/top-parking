@@ -1,6 +1,7 @@
 import { createHintFinder } from './hint-finder.js';
 import { createNavigation } from './navigation.js';
 import { createStore } from './save.js';
+import { createAlbumScreen } from './screens/album.js';
 import { createHomeScreen } from './screens/home.js';
 import { createLevelsScreen } from './screens/levels.js';
 import { createPlayScreen } from './screens/play.js';
@@ -20,7 +21,7 @@ const hintFinder = createHintFinder({
   findHint,
 });
 
-const mains = Object.fromEntries(['home', 'game', 'levels'].map((name) => [name, document.querySelector(`#${name}`)]));
+const mains = Object.fromEntries(['home', 'game', 'levels', 'album'].map((name) => [name, document.querySelector(`#${name}`)]));
 const screens = {};
 const navigation = createNavigation({
   show: (shown) => Object.entries(mains).forEach(([name, main]) => { main.hidden = name !== shown; }),
@@ -28,5 +29,6 @@ const navigation = createNavigation({
 });
 
 screens.home = createHomeScreen({ root: mains.home, onPlay: navigation.openLevels });
-screens.levels = createLevelsScreen({ root: mains.levels, store, onChoose: navigation.startLevel, onHome: navigation.openHome });
+screens.levels = createLevelsScreen({ root: mains.levels, store, onChoose: navigation.startLevel, onHome: navigation.openHome, onAlbum: navigation.openAlbumFromLevels });
 screens.play = createPlayScreen({ root: mains.game, store, hintFinder, onEvent: () => {}, onOpen: navigation.openFromGame });
+screens.album = createAlbumScreen({ root: mains.album, store, onFence: (fence) => store.set({ ...store.get(), fence }), onBack: navigation.closeAlbum });

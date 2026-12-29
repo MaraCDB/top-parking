@@ -1,9 +1,11 @@
 /**
- * Moves between the screens. `show(name)` makes one visible; `screens` holds home, play and levels, filled in later.
+ * Moves between the screens. `show(name)` makes one visible; `screens` holds home, play, levels and album, filled in later.
  * From the list of the levels, choosing again the level left under way resumes it; the home forgets it.
+ * The album leads back to the screen it was opened from.
  */
 export function createNavigation({ show, screens }) {
   let waitingLevel = null;
+  let isAlbumOverGame = false;
 
   const openHome = () => {
     waitingLevel = null;
@@ -16,11 +18,33 @@ export function createNavigation({ show, screens }) {
     screens.levels.render();
   };
 
+  const openAlbum = (page) => {
+    show('album');
+    screens.album.open(page);
+  };
+
   return {
     openHome,
     openLevels,
-    openFromGame(name) {
+    openAlbumFromLevels() {
+      isAlbumOverGame = false;
+      openAlbum();
+    },
+    closeAlbum() {
+      if (!isAlbumOverGame) {
+        openLevels();
+        return;
+      }
+      show('game');
+      screens.play.resume();
+    },
+    openFromGame(name, page) {
       screens.play.stop();
+      if (name === 'album') {
+        isAlbumOverGame = true;
+        openAlbum(page);
+        return;
+      }
       if (name === 'home') {
         openHome();
         return;

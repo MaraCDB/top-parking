@@ -1,12 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { FENCES } from '../site/art/fences.js';
 import { createAttempt } from '../site/attempt.js';
 import { PAGES } from '../site/awards.js';
 import { LEVELS } from '../site/levels.js';
-import { EXIT, VEHICLES, canMoveTo, createPiece } from '../site/rules.js';
+import { EXIT, canMoveTo, createPiece } from '../site/rules.js';
 import { createState } from '../site/save.js';
 import { createPointerFollower } from '../site/screens/drag.js';
-import { awardTexts, exitText, levelText, vehicleLabel, voiceOf, winText } from '../site/screens/play-texts.js';
+import { announcementsOf, exitText, levelText, vehicleLabel, voiceOf, winText } from '../site/screens/play-texts.js';
 import { createDrag, hintText, moveWithArrow } from '../site/screens/play.js';
 
 const createBoard = () => createAttempt({
@@ -107,17 +108,19 @@ test('a vehicle is described with name, position, movement and target', () => {
   assert.equal(vehicleLabel(createPiece('bike', 'v', 0, 4, [0, 4])), 'Bicicletta, riga 1, colonna 5, va dappertutto, a posto');
 });
 
-test('awards won together are all announced', () => {
-  const [page] = PAGES;
+test('each award has its own announcement, and the last of a complete page gives the fence', () => {
+  const [page, meetings] = PAGES;
   const [first, second] = page.awards;
-  const some = awardTexts({ ...createState(), won: [first.id, second.id] }, [first, second]);
-  assert.equal(some.heading, 'Nuove figurine!');
-  assert.ok(some.titles.includes(first.title) && some.titles.includes(second.title));
-  assert.equal(some.fence, '');
-  const rides = Object.fromEntries(Object.keys(VEHICLES).map((kind) => [kind, 999]));
-  const whole = awardTexts({ ...createState(), rides }, [first]);
-  assert.equal(whole.heading, 'Pagina completa!');
-  assert.match(whole.fence, /^Nuovo recinto: ./);
+  const some = announcementsOf(createState(), [first, second]);
+  assert.deepEqual(some.map(({ id, page: index, heading, title, fence }) => [id, index, heading, title, fence]), [
+    [first.id, 0, 'Nuova figurina!', first.title, ''],
+    [second.id, 0, 'Nuova figurina!', second.title, ''],
+  ]);
+  const rides = Object.fromEntries(page.awards.map(({ id }) => [id, 999]));
+  const whole = announcementsOf({ ...createState(), rides }, [first, second, meetings.awards[0]]);
+  assert.deepEqual(whole.map(({ heading }) => heading), ['Nuova figurina!', 'Pagina completa!', 'Nuova figurina!']);
+  assert.deepEqual(whole.map(({ fence }) => fence), ['', `Nuovo recinto: ${FENCES[page.fence].name}`, '']);
+  assert.equal(whole[2].page, 1);
 });
 
 test('the movement rule goes away and the second exit is announced once', () => {

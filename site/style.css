@@ -48,7 +48,8 @@ footer { grid-area: footer; display: flex; flex-wrap: wrap; justify-content: cen
 .is-open .arm { transform: rotate(-78deg); }
 
 #news { grid-area: news; justify-self: center; position: relative; width: 100%; max-width: 420px; pointer-events: none; }
-#prize { position: absolute; bottom: 0; left: 0; right: 0; width: max-content; max-width: 100%; margin: auto; padding: 8px 18px; border: 3px solid #23264d; border-radius: 14px; background: #ffe14d; font: 600 14px/1.25 Lexend, sans-serif; text-align: center; }
+#prize { position: absolute; bottom: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: center; gap: 12px; width: max-content; max-width: 100%; margin: auto; padding: 4px 18px 4px 10px; background: #ffe14d; line-height: 1.25; text-align: left; pointer-events: auto; }
+#prize svg { flex: none; width: 60px; height: 60px; }
 #prize b { display: block; font: 400 20px/1.1 "Bagel Fat One"; }
 
 #result { grid-area: board; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; min-height: 0; background: #23264d99; box-shadow: 0 0 0 100vmax #23264d99; }
@@ -56,6 +57,7 @@ footer { grid-area: footer; display: flex; flex-wrap: wrap; justify-content: cen
 #result p { margin: 0; text-align: center; }
 #result-text { text-wrap: balance; font: 400 26px/1.15 "Bagel Fat One"; }
 #result #prize { position: static; }
+#result-news:not(:has(#prize:not([hidden]))) { display: none; }
 .choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 
 @media (max-width: 420px) { footer button { padding: 6px 8px; font-size: 13px; } }
@@ -71,6 +73,7 @@ footer { grid-area: footer; display: flex; flex-wrap: wrap; justify-content: cen
   #board-area { --room: clamp(14px, 30cqh - 76.5px, 120px); }
   #news { align-self: end; }
   footer { display: grid; grid-template-columns: 1fr 1fr; }
+  #open-album { grid-column: 1 / -1; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
   #board-area { grid-template-rows: minmax(0, 85fr) auto minmax(0, 15fr); }

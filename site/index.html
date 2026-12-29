@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="home.css">
 <link rel="stylesheet" href="levels.css">
+<link rel="stylesheet" href="album.css">
 </head>
 <body>
 <main id="home" class="sky">
@@ -27,18 +28,19 @@
 <button type="button" class="tag" id="go-home" aria-label="Torna alla home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 9.5V20h12V9.5M10 20v-5h4v5"/></svg></button>
 <p id="message" aria-live="polite"><span></span></p>
 <div id="board-area"><svg id="board" role="group" aria-label="Parcheggio"></svg></div>
-<div id="news" aria-live="polite"><p id="prize" hidden></p></div>
+<div id="news" aria-live="polite"><button type="button" id="prize" hidden></button></div>
 <footer>
 <button type="button" id="undo" aria-disabled="true">Annulla</button>
 <button type="button" id="hint">Aiuto</button>
 <button type="button" id="restart">Ricomincia</button>
 <button type="button" id="open-levels">Livelli</button>
-<button type="button" id="open-album" hidden>Album</button>
+<button type="button" id="open-album">Album</button>
 </footer>
 </div>
 <div id="result" hidden>
 <section role="dialog" aria-modal="true" aria-labelledby="result-text" aria-describedby="prize">
 <p id="result-text"></p>
+<div id="result-news" aria-live="polite"></div>
 <div class="choices">
 <button type="button" id="next">Avanti</button>
 <button type="button" id="restart-finished">Ricomincia</button>
@@ -51,7 +53,12 @@
 <div id="levels-scene"></div>
 <button type="button" class="tag" id="levels-home" aria-label="Torna alla home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 9.5V20h12V9.5M10 20v-5h4v5"/></svg></button>
 <h1>Livelli</h1>
+<button type="button" class="tag" id="levels-album">Album</button>
 <div id="level-grid"></div>
+</main>
+<main id="album" class="sky" aria-label="Album" hidden>
+<button type="button" class="tag" id="close-album" aria-label="Torna indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button>
+<div id="album-page"></div>
 </main>
 <script type="module" src="game.js"></script>
 </body>

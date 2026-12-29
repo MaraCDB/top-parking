@@ -1,12 +1,11 @@
 import { drawLevelsScene } from '../art/levels-scene.js';
+import { PADLOCK, TICK } from '../art/marks.js';
 import { LANDSCAPE_HEIGHT, PORTRAIT_HEIGHT } from '../art/scene.js';
 import { LEVELS } from '../levels.js';
 import { isLevelOpen, nextLevel } from '../save.js';
 
 const SCENE_PART = 0.54;
 const GROUP_SIZE = 5;
-const TICK = '<svg class="mark is-tick" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-7"/></svg>';
-const PADLOCK = '<svg class="mark is-padlock" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 11V8a4.5 4.5 0 0 1 9 0v3"/><rect x="5" y="11" width="14" height="10" rx="3"/></svg>';
 
 function levelButton(state, { id }, index) {
   const isFinished = Boolean(state.levels[id]);
@@ -42,8 +41,8 @@ function fitScene(root, grid) {
   });
 }
 
-/** The list of the levels, inside `root`; `onChoose(index)` gets an open level, `onHome` leaves the list. */
-export function createLevelsScreen({ root, store, onChoose, onHome }) {
+/** The list of the levels, inside `root`; `onChoose(index)` gets an open level, `onHome` and `onAlbum` leave the list. */
+export function createLevelsScreen({ root, store, onChoose, onHome, onAlbum }) {
   const grid = root.querySelector('#level-grid');
   new ResizeObserver(() => fitScene(root, grid)).observe(root);
   grid.addEventListener('click', ({ target }) => {
@@ -51,6 +50,7 @@ export function createLevelsScreen({ root, store, onChoose, onHome }) {
     if (button && button.getAttribute('aria-disabled') !== 'true') onChoose(Number(button.dataset.level));
   });
   root.querySelector('#levels-home').addEventListener('click', () => onHome());
+  root.querySelector('#levels-album').addEventListener('click', () => onAlbum());
   return {
     /** Draws the list again and puts the keyboard on the level to play. */
     render() {

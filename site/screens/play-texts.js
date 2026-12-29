@@ -88,16 +88,19 @@ export function vehicleLabel(piece, exits = []) {
   return [NAMES[piece.kind], `riga ${piece.row + 1}`, `colonna ${piece.col + 1}`, movement, target].filter(Boolean).join(', ');
 }
 
-/** Announcement of the awards just won, all of them, and of the fences of the pages they complete. */
-export function awardTexts(state, awards) {
-  const fences = PAGES
-    .filter((page) => page.awards.some((award) => awards.includes(award)) && isFenceWon(state, page.fence))
-    .map(({ fence }) => FENCES[fence].name);
-  const stickers = awards.length === 1 ? 'Nuova figurina!' : 'Nuove figurine!';
-  const pages = fences.length === 1 ? 'Pagina completa!' : 'Pagine complete!';
-  return {
-    heading: fences.length ? pages : stickers,
-    titles: awards.map(({ title }) => title).join(' · '),
-    fence: fences.length ? `${fences.length === 1 ? 'Nuovo recinto' : 'Nuovi recinti'}: ${fences.join(', ')}` : '',
-  };
+/** One announcement for each award just won; the last award of a page now complete also gives its fence. `page` is the index of the album page. */
+export function announcementsOf(state, awards) {
+  return awards.map((award, index) => {
+    const page = PAGES.findIndex((other) => other.awards.includes(award));
+    const { fence, awards: pageAwards } = PAGES[page];
+    const isLastOfPage = !awards.slice(index + 1).some((other) => pageAwards.includes(other));
+    const givesFence = isLastOfPage && isFenceWon(state, fence);
+    return {
+      id: award.id,
+      page,
+      heading: givesFence ? 'Pagina completa!' : 'Nuova figurina!',
+      title: award.title,
+      fence: givesFence ? `Nuovo recinto: ${FENCES[fence].name}` : '',
+    };
+  });
 }
