@@ -8,7 +8,7 @@ import { cellsOf, isHome, isSmall, isSolved, readyToLeave } from '../rules.js';
 import { createAnnouncer } from './announcer.js';
 import { CELL, createDrag, createPointerFollower } from './drag.js';
 import { createPlayBackground } from './play-background.js';
-import { announcementsOf, exitText, exitsOf, hintText, levelText, vehicleLabel, voiceOf, winText } from './play-texts.js';
+import { announcementsOf, exitText, exitsOf, hintText, levelText, numberedText, vehicleLabel, voiceOf, winText } from './play-texts.js';
 import { createResultCard } from './result-card.js';
 
 export { createDrag, hintText };
@@ -81,7 +81,8 @@ export function createPlayScreen({ root, store, hintFinder, isMotionReduced, onE
   const showPiece = ({ id, row, col, length, isOut }) => showAt(id, col * CELL, isOut ? -length * CELL - LEFT_GAP : row * CELL);
   const toBoard = ({ clientX, clientY }) => new DOMPoint(clientX, clientY).matrixTransform(board.getScreenCTM().inverse());
 
-  const say = (text) => {
+  const say = (sentence) => {
+    const text = numberedText(levelIndex, sentence);
     if (messageText.textContent !== text) messageText.textContent = text;
   };
 
@@ -159,7 +160,7 @@ export function createPlayScreen({ root, store, hintFinder, isMotionReduced, onE
     exits.map(pieceOf).forEach((piece) => {
       find(`[data-exit="${piece.kind}"]`).classList.toggle('is-open', ready.includes(piece) || isHome(piece));
     });
-    say(hasFinished ? '' : exitText(pieces, ready, message.dataset.rule));
+    say(hasFinished ? '' : exitText(pieces, ready, levelText(LEVELS, levelIndex)));
     undoButton.setAttribute('aria-disabled', String(hasFinished || !attempt.hasMoves));
     hintButton.setAttribute('aria-disabled', String(hasFinished));
   };
@@ -290,7 +291,7 @@ export function createPlayScreen({ root, store, hintFinder, isMotionReduced, onE
     attempt = createAttempt(level);
     card.close();
     announcer.dismiss();
-    message.dataset.rule = levelText(LEVELS, index);
+    message.dataset.rule = numberedText(index, levelText(LEVELS, index));
     board.setAttribute('aria-label', `Parcheggio, livello ${index + 1}: muovi i mezzi con le frecce`);
     const view = viewOf(attempt.size);
     board.setAttribute('viewBox', Object.values(view).join(' '));

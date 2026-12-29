@@ -7,7 +7,7 @@ import { LEVELS } from '../site/levels.js';
 import { EXIT, canMoveTo, createPiece } from '../site/rules.js';
 import { createState } from '../site/save.js';
 import { createPointerFollower } from '../site/screens/drag.js';
-import { announcementsOf, exitText, levelText, vehicleLabel, voiceOf, winText } from '../site/screens/play-texts.js';
+import { announcementsOf, exitText, levelText, numberedText, vehicleLabel, voiceOf, winText } from '../site/screens/play-texts.js';
 import { createDrag, hintText, moveWithArrow } from '../site/screens/play.js';
 
 const createBoard = () => createAttempt({
@@ -131,6 +131,11 @@ test('the movement rule goes away and the second exit is announced once', () => 
       : level.goal;
     assert.equal(levelText(LEVELS, index), `${goal}${index < 15 ? ` ${rule}` : ''}`);
   });
+});
+
+test('the message starts with the number of the level', () => {
+  assert.equal(numberedText(2, 'Ambulanza fuori.'), 'LIVELLO 3: Ambulanza fuori.');
+  assert.equal(numberedText(2, ''), '');
 });
 
 test('with two exits the words say which one', () => {

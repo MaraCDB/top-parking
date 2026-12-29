@@ -44,6 +44,9 @@ export function levelText(levels, index) {
   return [isNews ? `${TWO_EXITS} ${withoutExitGoals(goal)}` : goal, index < LEVELS_WITH_RULE && MOVEMENT_RULE].filter(Boolean).join(' ');
 }
 
+/** Sentence of the message with the number of the level in front; an empty sentence stays empty. */
+export const numberedText = (index, text) => (text ? `LIVELLO ${index + 1}: ${text}` : '');
+
 /** Sentence about the exits: who can leave now, who has left, or the text of the level while nothing has changed. */
 export function exitText(pieces, ready, text) {
   const exits = exitsOf(pieces);
