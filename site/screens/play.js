@@ -6,6 +6,7 @@ import { LEVELS } from '../levels.js';
 import { SIZE, cellsOf, isExitOpen, isHome, isSmall, isSolved } from '../rules.js';
 import { CELL, createDrag, createPointerFollower } from './drag.js';
 import { awardTexts, hintText, vehicleLabel, winText } from './play-texts.js';
+import { createResultCard } from './result-card.js';
 
 export { createDrag, hintText };
 
@@ -60,6 +61,9 @@ export function createPlayScreen({ root, store, hintFinder, onEvent, onOpen }) {
   const messageText = find('#message span');
   const prize = find('#prize');
   const hintButton = find('#hint');
+  const undoButton = find('#undo');
+  const behindResult = find('#behind-result');
+  const resultLayer = find('#result');
   let levelIndex = 0;
   let attempt = null;
   let heldId = null;
@@ -73,10 +77,25 @@ export function createPlayScreen({ root, store, hintFinder, onEvent, onOpen }) {
   const showPiece = ({ id, row, col, isOut }) => showAt(id, col * CELL, isOut ? LEFT_Y : row * CELL);
   const toBoard = ({ clientX, clientY }) => new DOMPoint(clientX, clientY).matrixTransform(board.getScreenCTM().inverse());
 
-  const say = (text, isWin = false) => {
+  const say = (text) => {
     if (messageText.textContent !== text) messageText.textContent = text;
-    message.classList.toggle('is-win', isWin);
   };
+
+  const card = createResultCard({
+    show() {
+      find('#result-text').textContent = winText(attempt.moves, levelIndex === LEVELS.length - 1);
+      find('#result-text').after(prize);
+      behindResult.inert = true;
+      resultLayer.hidden = false;
+      find('#next').focus({ preventScroll: true });
+    },
+    hide() {
+      find('#news').append(prize);
+      behindResult.inert = false;
+      resultLayer.hidden = true;
+    },
+    isMotionReduced: () => matchMedia('(prefers-reduced-motion: reduce)').matches,
+  });
 
   const showAsking = (isOn) => {
     isAsking = isOn;
@@ -115,7 +134,7 @@ export function createPlayScreen({ root, store, hintFinder, onEvent, onOpen }) {
   };
 
   const describeTurn = (isOpen) => {
-    if (attempt.isSolved) return winText(attempt.moves, levelIndex === LEVELS.length - 1);
+    if (attempt.isSolved) return '';
     if (isHome(pieceOf('ambulance'))) return 'Ambulanza partita! Adesso sistema gli altri.';
     return isOpen ? 'La sbarra è alzata: l’ambulanza può partire!' : message.dataset.rule;
   };
@@ -138,11 +157,9 @@ export function createPlayScreen({ root, store, hintFinder, onEvent, onOpen }) {
     });
     const isOpen = isExitOpen(pieces);
     board.classList.toggle('is-open', isOpen || isHome(pieceOf('ambulance')));
-    say(describeTurn(isOpen), hasFinished);
-    find('#undo').setAttribute('aria-disabled', String(!attempt.hasMoves));
-    find('#undo').hidden = hasFinished;
-    hintButton.hidden = hasFinished;
-    find('#next').hidden = !hasFinished;
+    say(describeTurn(isOpen));
+    undoButton.setAttribute('aria-disabled', String(hasFinished || !attempt.hasMoves));
+    hintButton.setAttribute('aria-disabled', String(hasFinished));
   };
 
   const render = () => {
@@ -164,6 +181,7 @@ export function createPlayScreen({ root, store, hintFinder, onEvent, onOpen }) {
 
   const dismissAwards = () => {
     shownAwards = [];
+    prize.replaceChildren();
     prize.hidden = true;
   };
 
@@ -177,8 +195,8 @@ export function createPlayScreen({ root, store, hintFinder, onEvent, onOpen }) {
 
   const finishLevel = () => {
     onEvent('win', { moves: attempt.moves });
-    if (board.contains(document.activeElement)) find('#next').focus({ preventScroll: true });
     save(recordWin(store.get(), { level: LEVELS[levelIndex], moves: attempt.moves, usedHint: attempt.usedHint }));
+    card.openAfterMove();
   };
 
   const showMove = (id, result) => {
@@ -245,19 +263,26 @@ export function createPlayScreen({ root, store, hintFinder, onEvent, onOpen }) {
     countUse('undos');
   };
 
+  const focusBoard = () => find('.vehicle[tabindex="0"]')?.focus({ preventScroll: true });
+
   const restart = () => {
     if (pointer.isHolding) return;
+    const wasSolved = attempt.isSolved;
     const hadMoves = attempt.restart();
+    card.close();
     render();
+    if (wasSolved) {
+      dismissAwards();
+      focusBoard();
+    }
     if (hadMoves) countUse('restarts');
   };
-
-  const focusBoard = () => find('.vehicle[tabindex="0"]')?.focus({ preventScroll: true });
 
   const start = (index) => {
     levelIndex = index;
     const level = LEVELS[index];
     attempt = createAttempt(level);
+    card.close();
     dismissAwards();
     message.dataset.rule = `${level.goal} ${MOVEMENT_RULE}`;
     board.setAttribute('aria-label', `Parcheggio, livello ${index + 1}`);
@@ -284,9 +309,9 @@ export function createPlayScreen({ root, store, hintFinder, onEvent, onOpen }) {
     dismissAwards();
     showMove(id, result);
   });
-  find('#undo').addEventListener('click', undo);
+  undoButton.addEventListener('click', undo);
   hintButton.addEventListener('click', askHint);
-  find('#restart').addEventListener('click', restart);
+  ['#restart', '#restart-finished'].forEach((selector) => find(selector).addEventListener('click', restart));
   find('#next').addEventListener('click', openNext);
   find('#go-home').addEventListener('click', () => onOpen('home'));
   find('#open-levels').addEventListener('click', () => onOpen('levels'));
@@ -298,10 +323,12 @@ export function createPlayScreen({ root, store, hintFinder, onEvent, onOpen }) {
     /** Shows again the attempt left with `stop`, as it was. */
     resume() {
       render();
-      focusBoard();
+      if (attempt.isSolved) card.open();
+      else focusBoard();
     },
-    /** Lets go of the held vehicle, without moving it, and forgets the hint being searched. */
+    /** Lets go of the held vehicle, without moving it, and forgets the hint being searched and the result card. */
     stop() {
+      card.close();
       if (pointer.isHolding) {
         pointer.cancel();
         letGo();

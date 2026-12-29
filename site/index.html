@@ -21,6 +21,7 @@
 <button type="button" id="play">Gioca</button>
 </main>
 <main id="game" hidden>
+<div id="behind-result">
 <button type="button" class="tag" id="go-home" aria-label="Torna alla home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 9.5V20h12V9.5M10 20v-5h4v5"/></svg></button>
 <p id="message" aria-live="polite"><span></span></p>
 <svg id="board" viewBox="-56 -172 612 728" role="group" aria-label="Parcheggio"></svg>
@@ -28,11 +29,20 @@
 <footer>
 <button type="button" id="undo" aria-disabled="true">Annulla</button>
 <button type="button" id="hint">Aiuto</button>
-<button type="button" id="next" hidden>Avanti</button>
 <button type="button" id="restart">Ricomincia</button>
 <button type="button" id="open-levels">Livelli</button>
 <button type="button" id="open-album" hidden>Album</button>
 </footer>
+</div>
+<div id="result" hidden>
+<section role="dialog" aria-modal="true" aria-labelledby="result-text" aria-describedby="prize">
+<p id="result-text"></p>
+<div class="choices">
+<button type="button" id="next">Avanti</button>
+<button type="button" id="restart-finished">Ricomincia</button>
+</div>
+</section>
+</div>
 </main>
 <main id="levels" class="sky" hidden>
 <div id="levels-city" class="city"></div>
