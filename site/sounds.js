@@ -2,7 +2,6 @@ const LEAD = 0.01;
 const ATTACK = 0.008;
 const RELEASE = 0.01;
 const FADED = 0.004;
-const WOOD = [[1, 1], [2.4, 0.4], [4.1, 0.15]];
 const COWBELL = [[1, 1], [1.504, 0.8], [2.7, 0.3]];
 const BIKE_BELL = [[1, 1], [1.004, 0.8], [1.73, 0.45], [1.738, 0.3], [2.62, 0.25]];
 
@@ -77,15 +76,8 @@ function createKit(context, output, start) {
 /** The sounds of the game: `make` schedules the notes with the kit, `gain` evens out the loudness between sounds. */
 export const RECIPES = {
   pick: {
-    gain: 1.45,
+    gain: 0.3,
     make: ({ tone }) => tone([330, 820], 0.12, { type: 'sine', hold: 0.4 }),
-  },
-  drop: {
-    gain: 1.76,
-    make: ({ ring }) => {
-      ring(587, 0.09, { partials: WOOD, attack: 0.005 });
-      ring(440, 0.12, { at: 0.08, partials: WOOD, attack: 0.005 });
-    },
   },
   home: {
     gain: 0.51,

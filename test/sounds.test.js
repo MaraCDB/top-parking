@@ -159,7 +159,7 @@ test('a sound that does not exist is ignored', () => {
 });
 
 test('every sound starts and stops', () => {
-  assert.deepEqual(SOUNDS, ['pick', 'drop', 'home', 'barrier', 'leave', 'win', 'sticker', 'cow', 'duck', 'bell']);
+  assert.deepEqual(SOUNDS, ['pick', 'home', 'barrier', 'leave', 'win', 'sticker', 'cow', 'duck', 'bell']);
   for (const name of SOUNDS) {
     const { context, sounds } = start({ state: 'running' });
     sounds.unlock();

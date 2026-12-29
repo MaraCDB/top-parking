@@ -1,29 +1,20 @@
 import { soundOf } from './sounds.js';
 
 const UNLOCKING = ['click', 'pointerup', 'touchend', 'keydown'];
-const ROOM = { drop: 0.15, home: 0.45, barrier: 0.65, leave: 1, win: 1.5, sticker: 0.5 };
-const DROP_GAP = 0.1;
+const ROOM = { home: 0.45, barrier: 0.65, leave: 1, win: 1.5, sticker: 0.5 };
 
 /**
  * Turns the events of the game into sounds. `now` gives the time in seconds.
- * Taking and leaving a vehicle sound at once; everything else waits for the sound before it, so that each one is heard.
+ * Taking a vehicle sounds at once; everything else waits for the sound before it, so that each one is heard.
  */
 export function createSoundEvents({ sounds, now = () => performance.now() / 1000 }) {
   let freeAt = 0;
-  let droppedAt = -Infinity;
 
   return (name, { kind } = {}) => {
     const time = now();
     if (name === 'pick') {
       freeAt = time;
       sounds.play(soundOf(kind));
-      return;
-    }
-    if (name === 'drop') {
-      if (time - droppedAt < DROP_GAP) return;
-      droppedAt = time;
-      freeAt = Math.max(freeAt, time + ROOM.drop);
-      sounds.play('drop');
       return;
     }
     const start = Math.max(freeAt, time);

@@ -13,37 +13,28 @@ function setUpEvents() {
 
 test('each event has its sound, and a taken vehicle its voice', () => {
   const { clock, heard, onEvent } = setUpEvents();
-  const events = [['pick', 'cow'], ['pick', 'tub'], ['pick', 'bike'], ['pick', 'bus'], ['drop', 'bus'], ['home', 'bus'], ['barrier', 'fire'], ['leave', 'fire'], ['win'], ['sticker']];
+  const events = [['pick', 'cow'], ['pick', 'tub'], ['pick', 'bike'], ['pick', 'bus'], ['home', 'bus'], ['barrier', 'fire'], ['leave', 'fire'], ['win'], ['sticker']];
   events.forEach(([name, kind]) => {
     clock.time += 5;
     onEvent(name, { kind });
   });
-  assert.deepEqual(heard.map(([name]) => name), ['cow', 'duck', 'bell', 'pick', 'drop', 'home', 'barrier', 'leave', 'win', 'sticker']);
+  assert.deepEqual(heard.map(([name]) => name), ['cow', 'duck', 'bell', 'pick', 'home', 'barrier', 'leave', 'win', 'sticker']);
   assert.deepEqual(heard.map(([, time]) => time), events.map((_, index) => 15 + index * 5));
 });
 
 test('sounds that come together wait for each other, in order', () => {
   const { heard, onEvent } = setUpEvents();
-  ['drop', 'home', 'barrier', 'leave', 'win', 'sticker'].forEach((name) => onEvent(name));
-  assert.deepEqual(heard, [['drop', 10], ['home', 10.15], ['barrier', 10.6], ['leave', 11.25], ['win', 12.25], ['sticker', 13.75]]);
+  ['home', 'barrier', 'leave', 'win', 'sticker'].forEach((name) => onEvent(name));
+  assert.deepEqual(heard, [['home', 10], ['barrier', 10.45], ['leave', 11.1], ['win', 12.1], ['sticker', 13.6]]);
 });
 
 test('taking a vehicle never waits, and neither do the sounds of its move', () => {
   const { clock, heard, onEvent } = setUpEvents();
-  ['drop', 'win', 'pick', 'drop', 'home'].forEach((name) => {
+  ['win', 'pick', 'home'].forEach((name) => {
     clock.time += 0.2;
     onEvent(name);
   });
-  assert.deepEqual(heard.slice(2), [['pick', 10.6], ['drop', 10.8], ['home', 11]]);
-});
-
-test('steps in a rush do not pile up', () => {
-  const { clock, heard, onEvent } = setUpEvents();
-  Array.from({ length: 30 }).forEach(() => {
-    clock.time += 0.03;
-    onEvent('drop');
-  });
-  assert.equal(heard.length, 8);
+  assert.deepEqual(heard.slice(1), [['pick', 10.4], ['home', 10.6]]);
 });
 
 test('the page opens the audio at each touch and stops it while hidden', () => {

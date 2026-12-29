@@ -53,7 +53,7 @@ const preventFling = (event) => event.preventDefault();
 
 /**
  * The game board with its buttons, inside `root`.
- * `onEvent(name, detail)` tells what happens (pick, drop, home, barrier, leave, win, sticker), with the `kind` of the vehicle, for `barrier` the one that can now leave; `onOpen(name, page)` asks for another screen, the album at a given page.
+ * `onEvent(name, detail)` tells what happens (pick, home, barrier, leave, win, sticker), with the `kind` of the vehicle, for `barrier` the one that can now leave; `onOpen(name, page)` asks for another screen, the album at a given page.
  */
 export function createPlayScreen({ root, store, hintFinder, onEvent, onOpen }) {
   const find = (selector) => root.querySelector(selector);
@@ -202,7 +202,6 @@ export function createPlayScreen({ root, store, hintFinder, onEvent, onOpen }) {
   const showMove = (id, result) => {
     update();
     const { kind } = pieceOf(id);
-    onEvent('drop', { kind });
     if (result.isPlaced) onEvent('home', { kind });
     result.opened.forEach((leaving) => onEvent('barrier', { kind: leaving }));
     if (result.hasLeft) onEvent('leave', { kind });
@@ -239,7 +238,6 @@ export function createPlayScreen({ root, store, hintFinder, onEvent, onOpen }) {
         return;
       }
       showPiece(pieceOf(id));
-      onEvent('drop', { kind: pieceOf(id).kind });
     },
   });
 
