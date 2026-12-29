@@ -5,6 +5,7 @@ Rompicapo di parcheggio per bambini: si spostano i mezzi finch√© l'ambulanza pu√
 ```
 npm install
 npm start      # http://localhost:5220
+npm run start:open   # http://localhost:5224, tutti i livelli aperti, solo per provare
 npm test
 npm run lint
 ```

@@ -106,21 +106,29 @@ Nomi, frasi dei fumetti e disegni sono quelli di `mockup/art.js`, già approvati
 
 ## 5. I 30 livelli
 
-| Livelli | Mosse minime | Mezzi |
-|---|---|---|
-| 1-5 | 2-4 | 3-4 |
-| 6-12 | 5-7 | 5-6 |
-| 13-21 | 8-9 | 6-7 |
-| 22-30 | 10-11 | 7-8 |
+| Livelli | Griglia | Uscite | Mosse minime | Difficoltà | Mezzi | Caselle libere |
+|---|---|---|---|---|---|---|
+| 1-5 | 5x5 | una | da 2 a 5 | da 2,3 a 11,7 | da 3 a 5 | da 19 a 15 |
+| 6-10 | 5x5 | una | 6 o 7 | da 14,2 a 20,4 | da 5 a 7 | da 14 a 12 |
+| 11-14 | 5x5 | una | 8 o 9 | da 23,2 a 29,8 | 7 | da 11 a 9 |
+| 15 | 5x5 | una | 10 | 31,1 | 8 | 9 |
+| 16-20 | 6x6 | una | da 14 a 19 | da 40,4 a 53,7 | 12 o 13 | da 7 a 9 |
+| 21-24 | 6x6 | una | 19 o 20 | da 57,5 a 64,4 | 12 o 13 | 8 o 9 |
+| 25-29 | 6x6 | due | da 20 a 28 | da 66,7 a 86,8 | 12 o 13 | da 7 a 9 |
+| 30 | 6x6 | due | 28 | 89,8 | 13 | 7 |
 
-- Dentro ogni fascia, dopo un livello difficile ne viene uno più facile.
-- I livelli 1, 2, 3 e 4 del mockup diventano il 4, il 10, il 18 e il 28, senza modifiche, tranne il carrello al posto della bici nel 10. Il carrello sostituisce la bici, con le stesse caselle, anche nei livelli 16, 21, 24 e 30.
-- Primo arrivo dei mezzi **[proposta]**: 1 ambulanza, taxi e auto; 2 bici; 4 vasca; 6 autobus; 8 hot dog; 10 carrello; 11 divano; 13 monopattino; 14 mucca; 16 gelati; 18 maestra; 20 dinosauro; 22 pompieri; 24 pinguino; 26 banana. Un mezzo non compare mai prima del suo livello.
-- Giocando ogni livello una volta sola si vincono tutte le figurine delle pagine Mezzi e Incontri. Quindi, nei 30 livelli: autobus e bici almeno 10 volte; mucca, pompieri, gelati, vasca, divano, dinosauro, monopattino e carrello almeno 5 **[proposta]**.
-- Ogni livello ha un codice fisso, che non si riusa, e una frase con i suoi obiettivi ("Ambulanza fuori, bici alla rastrelliera, autobus alla fermata.").
-- I 26 livelli nuovi si cercano con un programma, a partire dagli script del mockup, e si salvano nel progetto. Il gioco non ne crea al momento.
-- Un livello nuovo si accetta se all'inizio non è già risolto, se nessun mezzo con una meta parte già a posto e se tutti i mezzi, tranne al massimo uno, si muovono nella soluzione trovata **[proposta]**.
-- Un test ricontrolla ogni livello: posizioni valide, minimo esatto, fasce, primo arrivo dei mezzi, quantità per le figurine.
+- **Difficoltà.** Ogni livello è più difficile di quello prima, senza livelli facili messi a riposo dopo uno difficile. La difficoltà non è il numero di mosse: a ogni passo della soluzione si guarda quante mosse sono possibili e quante tengono la strada più corta, si prende il logaritmo in base 2 del rapporto e si somma. Più il numero è alto, più è facile sbagliare strada. Il 30 della prova è il più difficile di tutti. (Deciso da Mara il 2026-12-29.)
+- **Affollamento.** I livelli 6x6 hanno almeno 12 mezzi e al massimo 9 caselle libere, così non sembrano mai più vuoti di quelli 5x5. (Deciso da Mara il 2026-12-29.)
+- **Due uscite** dal livello 25 in poi: ambulanza dal blu, pompieri dal rosso. (Deciso da Mara il 2026-12-29.)
+- Dal 16 in poi né l'ambulanza né i pompieri possono uscire nelle prime mosse: servono almeno 5 mosse, qualunque strada si prenda. Fa eccezione il 16, già approvato nella prova: lì si potrebbe uscire dopo 3, ma non è la strada più corta **[proposta]**.
+- I livelli 16, 20, 25 e 30 sono quelli della prova; il 15 è il più difficile dei vecchi 5x5. Dei quattro livelli del mockup nessuno è rimasto, perché non stanno nella salita **[proposta]**.
+- Anche le mosse minime non scendono mai da un livello al successivo **[proposta]**.
+- Primo arrivo dei mezzi **[proposta]**: ambulanza, taxi e auto blu 1, vasca 2, bicicletta 3, hot dog 4, autobus 5, mucca e divano 6, carrello 7, monopattino e auto della maestra 9, pompieri e dinosauro 11, furgone dei gelati 12, banana 14, pinguino 15, auto verde 16. Un mezzo non compare mai prima del suo livello.
+- Giocando ogni livello una volta sola si vincono tutte le figurine delle pagine Mezzi e Incontri. Quindi, nei 30 livelli: autobus e bici almeno 10 volte; mucca, pompieri, gelati, vasca, divano, dinosauro, monopattino e carrello almeno 5 **[proposta]**. I pompieri che escono dal rosso contano come sistemati.
+- Ogni livello ha un codice fisso, che non si riusa, e una frase con i suoi obiettivi ("Ambulanza fuori, bici alla rastrelliera, autobus alla fermata."). Un livello che resta tiene il suo codice anche se cambia posto: chi l'ha finito lo ritrova finito. I livelli nuovi partono da `p031`.
+- I livelli nuovi si cercano con `tools/find-levels.mjs`, che parte dalle posizioni risolte e torna indietro fino alle più lontane; `tools/level-plan.mjs` dice che cosa si è chiesto per ognuno e lo stesso comando ridà lo stesso livello. Il gioco non ne crea al momento.
+- Un livello nuovo si accetta se all'inizio non è già risolto, se nessun mezzo con una meta parte già a posto e se tutti i mezzi si muovono nella soluzione trovata; nei livelli da 1 a 15 al massimo uno può restare fermo **[proposta]**.
+- Un test ricontrolla ogni livello: posizioni valide, minimo esatto, difficoltà che sale, tabella, prime uscite, livelli vicini diversi fra loro, primo arrivo dei mezzi, quantità per le figurine.
 
 ### Passaggio da un livello all'altro **[proposta]**
 
@@ -151,12 +159,12 @@ I mezzi sono piatti, visti dall'alto; solo il recinto è in rilievo. Aspetto, co
 
 ## 7. Premi
 
-Le 24 figurine, con titoli, testi e numeri, sono quelle di `mockup/awards.js`, approvate:
+Le 24 figurine, con titoli, testi e numeri, sono quelle di `mockup/awards.js`, approvate, tranne "Giro turistico", che passa da 40 a 60 mosse perché adesso un livello ne chiede fino a 28 **[proposta]**:
 
 - **Mezzi:** 20 ambulanze, 10 autobus, 10 bici, 5 mucche, 5 camion dei pompieri, 5 furgoni dei gelati.
 - **Incontri:** auto della maestra una volta, 5 vasche, 5 divani, 5 dinosauri, 5 monopattini, tutti i 17 mezzi.
 - **Livelli:** 5, 15 e 30 livelli; 10 senza Aiuto; 1 e 10 con il minor numero di mosse e senza Aiuto.
-- **Mosse:** 100 e 1000 in tutto; un livello con almeno 40; Annulla 25 volte; Aiuto 10 volte; Ricomincia 10 volte.
+- **Mosse:** 100 e 1000 in tutto; un livello con almeno 60 **[proposta]**; Annulla 25 volte; Aiuto 10 volte; Ricomincia 10 volte.
 
 Regole:
 
@@ -216,12 +224,14 @@ Stesso schema di Il vaso di Vasco e Top-Pet: `iframe` dello stesso sito con `ind
 - **Nel browser:** 320x568, 375x812, 768x1024, 812x375, finto telefono e console a 1440x900; dito, mouse, tastiera e tasti della console.
 - **Di Mara, su un telefono vero:** trascinamento, velocità dell'Aiuto, installazione e uso senza rete. Finora niente è stato provato su un telefono vero.
 
+Per provare c'è `npm run start:open`: il gioco sulla porta 5224 con tutti i livelli già aperti, senza toccare i file del gioco.
+
 La costruzione si ferma tre volte per farla provare a Mara: gioco con i 30 livelli, suoni, gioco completo prima di pubblicare.
 
 ## 12. Lasciato a chi costruisce
 
 - Nomi dei file e divisione esatta dei moduli.
-- Come cercare e scegliere i 26 livelli, dentro le regole della sezione 5.
+- Come cercare e scegliere i livelli, dentro le regole della sezione 5.
 - Aspetto della schermata Livelli e dell'altoparlante, nello stile del mockup.
 - Animazioni, entro "riduci movimento".
 - Forma esatta del salvataggio, entro la sezione 9.

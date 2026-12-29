@@ -99,3 +99,21 @@ test('levels open one after the other', () => {
 test('rides of a kind that is not counted are forgotten', () => {
   assert.deepEqual(repairState({ ...createState(), rides: { car: 2, carGreen: 3 } }).rides, { car: 2 });
 });
+
+test('a save from the old order keeps what was finished and opens the first level still to do', () => {
+  const oldOrder = Array.from({ length: 30 }, (_, index) => `p${String(index + 1).padStart(3, '0')}`);
+  const known = LEVELS.map(({ id }) => id);
+  for (let count = 1; count <= 30; count += 1) {
+    const levels = Object.fromEntries(oldOrder.slice(0, count).map((id) => [id, { alone: true, exact: false }]));
+    const state = repairState({ ...createState(), levels, moves: 50 });
+    const kept = oldOrder.slice(0, count).filter((id) => known.includes(id));
+    assert.deepEqual(Object.keys(state.levels).sort(), kept.sort(), `${count}`);
+    assert.equal(state.moves, 50);
+    LEVELS.forEach(({ id }, index) => {
+      if (kept.includes(id)) assert.ok(isLevelOpen(state, index), `${count} ${id}`);
+    });
+    const next = LEVELS.findIndex(({ id }) => !kept.includes(id));
+    assert.equal(nextLevel(state), next);
+    assert.ok(isLevelOpen(state, next));
+  }
+});

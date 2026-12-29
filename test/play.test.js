@@ -2,7 +2,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createAttempt } from '../site/attempt.js';
 import { PAGES } from '../site/awards.js';
-import { TRIAL_LEVELS } from '../fixtures/trial-levels.js';
 import { LEVELS } from '../site/levels.js';
 import { EXIT, VEHICLES, canMoveTo, createPiece } from '../site/rules.js';
 import { createState } from '../site/save.js';
@@ -123,12 +122,11 @@ test('awards won together are all announced', () => {
 
 test('the movement rule goes away and the second exit is announced once', () => {
   const rule = 'I mezzi lunghi scorrono, i piccoli vanno dappertutto.';
-  const levels = [...LEVELS.slice(0, 20), ...TRIAL_LEVELS];
-  levels.forEach((level, index) => {
-    const goal = index === 22
+  LEVELS.forEach((level, index) => {
+    const goal = index === 24
       ? 'Ora le uscite sono due: ambulanza al blu, pompieri al rosso. Autobus alla fermata, gelati agli ombrelloni, bici alla rastrelliera.'
       : level.goal;
-    assert.equal(levelText(levels, index), `${goal}${index < 15 ? ` ${rule}` : ''}`);
+    assert.equal(levelText(LEVELS, index), `${goal}${index < 15 ? ` ${rule}` : ''}`);
   });
 });
 

@@ -1,6 +1,5 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TRIAL_LEVELS } from '../fixtures/trial-levels.js';
 import { EXIT, createPiece, canMoveTo, putPiece, isSolved } from '../site/rules.js';
 import { countMoves, findHint } from '../site/search.js';
 
@@ -50,13 +49,10 @@ test('search gives up past the position limit', () => {
   assert.equal(countMoves(MOCKUP_LEVELS[3], 5, 100), null);
 });
 
-test('hints finish the boards with two exits in the fewest moves', () => {
-  assert.deepEqual(TRIAL_LEVELS.map(({ pieces, size }) => countMoves(pieces, size)), [14, 19, 20, 28]);
-  assert.deepEqual(TRIAL_LEVELS.map(({ pieces, size }) => followHints(pieces, size)), [14, 19, 20, 28]);
-});
-
 test('the wrong exit is no way out', () => {
   assert.equal(countMoves([createPiece('ambulance', 'v', 3, 4)], 6), null);
+  assert.equal(findHint([createPiece('ambulance', 'v', 3, 4)], 6), null);
+  assert.equal(findHint([createPiece('fire', 'v', 3, 2, EXIT)], 6), null);
   assert.equal(countMoves([createPiece('ambulance', 'v', 3, 2), createPiece('fire', 'v', 3, 2, EXIT)], 6), null);
   assert.equal(countMoves([createPiece('ambulance', 'v', 3, 2), createPiece('fire', 'v', 3, 4, EXIT)], 6), 2);
 });

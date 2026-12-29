@@ -5,8 +5,17 @@ import { LEVELS } from '../site/levels.js';
 import { createPiece } from '../site/rules.js';
 import { createState } from '../site/save.js';
 
-const firstMockup = LEVELS[3];
-const thirdMockup = LEVELS[17];
+const firstMockup = {
+  id: LEVELS[0].id,
+  best: 4,
+  pieces: [createPiece('ambulance', 'v', 3, 2), createPiece('bike', 'v', 3, 0, [3, 3]), createPiece('tub', 'h', 0, 1), createPiece('taxi', 'h', 2, 1)],
+};
+const thirdMockup = {
+  id: LEVELS[1].id,
+  best: 9,
+  pieces: [createPiece('ambulance', 'v', 3, 2), createPiece('bus', 'v', 2, 4, [0, 4]), createPiece('bike', 'v', 2, 3, [3, 1]),
+    createPiece('cow', 'v', 1, 3, [2, 3]), createPiece('tub', 'h', 0, 3), createPiece('hotdog', 'v', 2, 1), createPiece('teacher', 'h', 1, 1)],
+};
 const awards = PAGES.flatMap((page) => page.awards);
 const findAward = (id) => awards.find((award) => award.id === id);
 const wonIds = (state) => awards.filter((award) => isWon(state, award)).map(({ id }) => id);
@@ -35,22 +44,22 @@ test('awards follow the finished levels', () => {
   assert.deepEqual(wonIds(state), []);
   state = win(state, firstMockup, 4);
   assert.deepEqual(wonIds(state), ['exact']);
-  state = win(state, thirdMockup, 40);
+  state = win(state, thirdMockup, 60);
   assert.deepEqual(wonIds(state), ['teacher', 'exact', 'tour']);
-  assert.deepEqual([state.moves, state.longest, Object.keys(state.levels).length], [53, 40, 2]);
+  assert.deepEqual([state.moves, state.longest, Object.keys(state.levels).length], [73, 60, 2]);
 });
 
 test('every award can be won, each at its own number', () => {
   const targets = {
     ambulance: 20, bus: 10, bike: 10, cow: 5, fire: 5, gelato: 5, teacher: 1, tub: 5, sofa: 5, dino: 5, scooter: 5, everyone: 17,
-    started: 5, halfway: 15, finished: 30, alone: 10, exact: 1, perfect: 10, hundred: 100, thousand: 1000, tour: 40, undo: 25, hint: 10, restart: 10,
+    started: 5, halfway: 15, finished: 30, alone: 10, exact: 1, perfect: 10, hundred: 100, thousand: 1000, tour: 60, undo: 25, hint: 10, restart: 10,
   };
   assert.deepEqual(Object.fromEntries(awards.map(({ id, target }) => [id, target])), targets);
   let state = createState();
   for (let round = 0; round < 5; round += 1) state = playAll(state);
-  const full = { ...state, longest: 40, undos: 25, hints: 10, restarts: 10 };
+  const full = { ...state, longest: 60, undos: 25, hints: 10, restarts: 10 };
   assert.equal(wonIds(full).length, 24);
-  const almost = { ...full, longest: 39, undos: 24, hints: 9, restarts: 9, moves: 999 };
+  const almost = { ...full, longest: 59, undos: 24, hints: 9, restarts: 9, moves: 999 };
   assert.deepEqual(awards.filter((award) => !isWon(almost, award)).map(({ id }) => id), ['thousand', 'tour', 'undo', 'hint', 'restart']);
 });
 
@@ -104,7 +113,7 @@ test('a fence comes with its whole page', () => {
 test('texts show the progress', () => {
   const state = win(createState(), firstMockup, 7);
   assert.equal(describe(state, findAward('ambulance')), 'Fai uscire 20 ambulanze: 1\u00a0di\u00a020');
-  assert.equal(describe(state, findAward('tour')), 'Finisci un livello con 40 mosse o più: record\u00a07');
+  assert.equal(describe(state, findAward('tour')), 'Finisci un livello con 60 mosse o più: record\u00a07');
   assert.equal(describe(state, findAward('teacher')), 'Trova l’auto della maestra');
 });
 

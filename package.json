@@ -6,7 +6,8 @@
     "test": "node --experimental-strip-types --test",
     "lint": "eslint .",
     "start": "npx --yes serve -l 5220 site",
-    "start:all": "npx --yes serve -l 5220 ."
+    "start:all": "npx --yes serve -l 5220 .",
+    "start:open": "node tools/serve-open.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

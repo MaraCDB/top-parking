@@ -1,6 +1,6 @@
 import { COUNTED_KINDS, VEHICLES } from './rules.js';
 
-const TOUR_MOVES = 40;
+const TOUR_MOVES = 60;
 
 const countLevels = ({ levels }, goal) => Object.values(levels).filter((level) => level[goal]).length;
 const award = (id, title, text, target, count, unit = '') => ({ id, title, text, target, count, unit });
