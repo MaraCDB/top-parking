@@ -60,6 +60,19 @@ test('a car park shows only its own exits, each with its barrier', () => {
   assert.match(drawBarrier('fire'), /data-exit="fire" transform="translate\(200 0\)"/);
 });
 
+test('the fence closes up to the right of the blue exit without covering its barrier', () => {
+  const armEnd = 312;
+  const postReach = 35;
+  [[5, ['ambulance'], 0.7], [6, EXITS, 0.36]].forEach(([size, exits, scale]) => {
+    const posts = [...drawGround('hedge', size, exits).matchAll(/translate\(([\d.-]+) ([\d.-]+)\) scale/g)]
+      .map(([, x, y]) => ({ x: Number(x), y: Number(y) }));
+    const top = Math.min(...posts.map(({ y }) => y));
+    const nearest = Math.min(...posts.filter(({ x, y }) => y === top && x > armEnd).map(({ x }) => x));
+    const edge = nearest - postReach * scale;
+    assert.ok(edge > armEnd && edge < armEnd + 6, `${size}: ${edge}`);
+  });
+});
+
 test('cells stay large enough for a finger at 320 pixels', () => {
   [5, 6].forEach((size) => assert.ok(((320 - 32) / viewOf(size).width) * 100 >= 44, String(size)));
 });

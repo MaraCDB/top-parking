@@ -125,8 +125,10 @@ test('the movement rule goes away and the second exit is announced once', () => 
   const rule = 'I mezzi lunghi scorrono, i piccoli vanno dappertutto.';
   const levels = [...LEVELS.slice(0, 20), ...TRIAL_LEVELS];
   levels.forEach((level, index) => {
-    const news = index === 22 ? 'Ora le uscite sono due: ambulanza al blu, pompieri al rosso. ' : '';
-    assert.equal(levelText(levels, index), `${news}${level.goal}${index < 15 ? ` ${rule}` : ''}`);
+    const goal = index === 22
+      ? 'Ora le uscite sono due: ambulanza al blu, pompieri al rosso. Autobus alla fermata, gelati agli ombrelloni, bici alla rastrelliera.'
+      : level.goal;
+    assert.equal(levelText(levels, index), `${goal}${index < 15 ? ` ${rule}` : ''}`);
   });
 });
 

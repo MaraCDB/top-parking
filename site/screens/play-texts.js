@@ -6,6 +6,7 @@ import { isHome, isSmall } from '../rules.js';
 const MOVEMENT_RULE = 'I mezzi lunghi scorrono, i piccoli vanno dappertutto.';
 const LEVELS_WITH_RULE = 15;
 const TWO_EXITS = 'Ora le uscite sono due: ambulanza al blu, pompieri al rosso.';
+const EXIT_GOALS = 'Ambulanza fuori dal blu, pompieri fuori dal rosso, ';
 
 /** What is said of a vehicle that leaves when the board has two ways out. */
 const LEAVING = {
@@ -31,10 +32,16 @@ export const exitsOf = (pieces) => pieces.filter(({ leaves }) => leaves).map(({ 
 const hasTwoExits = ({ pieces }) => exitsOf(pieces).length > 1;
 const leavingOf = ({ kind, leaves }, exits) => (leaves && exits.length > 1 ? LEAVING[kind] : null);
 
-/** Goal of a level, with the movement rule in the first levels and the news of the second exit where it first appears. */
+const withoutExitGoals = (goal) => {
+  const others = goal.replace(EXIT_GOALS, '');
+  return others[0].toUpperCase() + others.slice(1);
+};
+
+/** Goal of a level, with the movement rule in the first levels and the news of the second exit, in place of the vehicles that leave, where it first appears. */
 export function levelText(levels, index) {
   const isNews = levels.findIndex(hasTwoExits) === index;
-  return [isNews && TWO_EXITS, levels[index].goal, index < LEVELS_WITH_RULE && MOVEMENT_RULE].filter(Boolean).join(' ');
+  const { goal } = levels[index];
+  return [isNews ? `${TWO_EXITS} ${withoutExitGoals(goal)}` : goal, index < LEVELS_WITH_RULE && MOVEMENT_RULE].filter(Boolean).join(' ');
 }
 
 /** Sentence about the exits: who can leave now, who has left, or the text of the level while nothing has changed. */

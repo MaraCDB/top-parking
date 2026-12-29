@@ -7,7 +7,7 @@ const STROKE = 5;
 
 /** The fence around each size of car park: a bigger one has a narrower fence, so that its cells stay large. */
 const FRAMES = {
-  5: { edge: 52, posts: 11, firstPost: -28, scale: 0.7, lift: 8, side: 10, line: 4, sign: -92 },
+  5: { edge: 52, posts: 11, firstPost: -28, scale: 0.7, lift: 8, side: 10, line: 4, sign: -92, afterExit: { first: 338, count: 5 } },
   6: { edge: 24.5, posts: 23, firstPost: -14.5, scale: 0.36, lift: 5, side: 6, line: 2, sign: -68 },
 };
 const SIGN_RADIUS = 34;
@@ -32,6 +32,8 @@ const EXIT_LOOKS = {
 const shiftOf = (kind) => (EXIT_COLUMNS[kind] - EXIT_COLUMNS.ambulance) * CELL;
 const isBeside = (place) => (kind) => place > 175 + shiftOf(kind) && place < 325 + shiftOf(kind);
 
+const spread = (first, last, count) => Array.from({ length: count }, (_, step) => first + (step * (last - first)) / (count - 1));
+
 const drawRoad = (kind, size) => {
   const top = laneEnd(size);
   const { road, sign } = EXIT_LOOKS[kind];
@@ -47,17 +49,17 @@ const drawBays = (size) => Array.from({ length: (size + 1) ** 2 }, (_, index) =>
 /** Car park seen from above, with the given fence around it and at the top the ways out of the given kinds. */
 export function drawGround(fence, size, exits) {
   const { ground, side, post } = FENCES[fence];
-  const { edge, posts: count, firstPost, scale, lift, side: depth, line } = FRAMES[size];
+  const { edge, posts: count, firstPost, scale, lift, side: depth, line, afterExit } = FRAMES[size];
   const width = size * CELL;
   const lastPost = width - firstPost;
-  const gap = (lastPost - firstPost) / (count - 1);
   const drawPost = (x, y, index, step) => `<g transform="translate(${x} ${y}) scale(${scale})">${post(index, step)}</g>`;
-  const posts = Array.from({ length: count }, (_, step) => {
-    const place = firstPost + step * gap;
-    return drawPost(firstPost, place, step, step) + drawPost(lastPost, place, step + 1, step) + drawPost(place, lastPost, step + 2, step)
-      + (exits.some(isBeside(place)) ? '' : drawPost(place, firstPost, step, step));
-  }).join('');
-  return `<rect x="${-edge}" y="${-edge}" width="${width + 2 * edge}" height="${width + 2 * edge}" rx="34" fill="${ground}" stroke="${INK}" stroke-width="${STROKE}"/>${exits.map((kind) => drawRoad(kind, size)).join('')}<clipPath id="lot"><rect x="-6" y="-6" width="${width + 12}" height="${width + 12}" rx="14"/></clipPath><rect x="-6" y="-6" width="${width + 12}" height="${width + 12}" rx="14" fill="#6b7596" stroke="${INK}" stroke-width="5"/>${exits.map(drawDoor).join('')}<path clip-path="url(#lot)" d="${drawBays(size)}" stroke="#fff" stroke-opacity=".75" stroke-width="5" stroke-linecap="round"/><g class="solid" style="--side:${side};--lift:${-lift}px;--depth:${depth}px;--line:${line}px">${posts}</g>`;
+  const places = spread(firstPost, lastPost, count);
+  const topPlaces = afterExit
+    ? [...places.filter((place) => place < afterExit.first && !exits.some(isBeside(place))), ...spread(afterExit.first, lastPost, afterExit.count)]
+    : places.filter((place) => !exits.some(isBeside(place)));
+  const topPosts = topPlaces.map((place, step) => drawPost(place, firstPost, step, step)).join('');
+  const otherPosts = places.map((place, step) => drawPost(firstPost, place, step, step) + drawPost(lastPost, place, step + 1, step) + drawPost(place, lastPost, step + 2, step)).join('');
+  return `<rect x="${-edge}" y="${-edge}" width="${width + 2 * edge}" height="${width + 2 * edge}" rx="34" fill="${ground}" stroke="${INK}" stroke-width="${STROKE}"/>${exits.map((kind) => drawRoad(kind, size)).join('')}<clipPath id="lot"><rect x="-6" y="-6" width="${width + 12}" height="${width + 12}" rx="14"/></clipPath><rect x="-6" y="-6" width="${width + 12}" height="${width + 12}" rx="14" fill="#6b7596" stroke="${INK}" stroke-width="5"/>${exits.map(drawDoor).join('')}<path clip-path="url(#lot)" d="${drawBays(size)}" stroke="#fff" stroke-opacity=".75" stroke-width="5" stroke-linecap="round"/><g class="solid" style="--side:${side};--lift:${-lift}px;--depth:${depth}px;--line:${line}px">${topPosts}${otherPosts}</g>`;
 }
 
 /** Barrier over the way out of a vehicle; it lifts when it has the class `is-open`. */
