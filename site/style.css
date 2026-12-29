@@ -75,13 +75,20 @@ footer { grid-area: footer; display: flex; flex-wrap: wrap; justify-content: cen
   #next, #keep-game { min-width: 130px; }
 }
 @media (orientation: landscape) {
-  #game { grid: "board home message" auto "board news news" minmax(0, 1fr) "board footer footer" auto / minmax(0, 1fr) 46px minmax(0, min(34vw, 300px)); column-gap: 12px; }
+  #game { grid: "home board message" auto ". board news" minmax(0, 1fr) ". board footer" auto / 46px minmax(0, 1fr) minmax(0, min(37vw, 340px)); column-gap: 12px; }
+  #go-home { align-self: start; }
   #board-area { --room: clamp(14px, 30cqh - 76.5px, 120px); }
   #news { align-self: end; }
   footer { display: grid; grid-template-columns: 1fr 1fr; }
+  footer button { padding: 6px; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
   #board-area { grid-template-rows: minmax(0, 85fr) auto minmax(0, 15fr); }
+}
+@media (orientation: landscape) and (min-height: 501px) {
+  #game { grid-template-columns: 46px minmax(0, 1fr) minmax(0, min(37vw, 520px)); }
+  #message { padding: 10px 14px; font-size: clamp(15px, min(2.1vw, 3.8vh), 28px); }
+  footer button { min-height: max(44px, 8vh); font-size: clamp(14px, min(1.9vw, 3.4vh), 25px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .vehicle, .vehicle.is-leaving, .vehicle.is-small.is-held, .arm { transition: none; }
