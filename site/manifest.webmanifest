@@ -3,7 +3,7 @@
   "short_name": "Top Parking",
   "description": "Sposta i mezzi nel parcheggio della città, libera l’uscita e fai passare l’ambulanza.",
   "lang": "it",
-  "id": "./",
+  "id": "/top-parking/",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
