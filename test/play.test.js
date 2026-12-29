@@ -97,8 +97,8 @@ test('hint text', () => {
 });
 
 test('win text counts the moves and closes the last level', () => {
-  assert.equal(winText(1, false), 'Tutto a posto! Hai fatto 1 mossa.');
-  assert.equal(winText(12, false), 'Tutto a posto! Hai fatto 12 mosse.');
+  assert.equal(winText(1, false), 'Tutto a posto!\nHai fatto 1 mossa.');
+  assert.equal(winText(12, false), 'Tutto a posto!\nHai fatto 12 mosse.');
   assert.equal(winText(12, true), 'Hai sistemato tutti i parcheggi!');
 });
 

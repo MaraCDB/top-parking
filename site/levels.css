@@ -6,7 +6,6 @@
 #levels-album { position: relative; justify-self: end; }
 #levels h1 { position: relative; align-self: center; margin: 0; text-align: center; font: 400 clamp(28px, 5vmin, 40px)/1.1 "Bagel Fat One"; }
 #level-grid { position: relative; grid-area: 3 / 1 / auto / -1; justify-self: center; display: grid; grid-template-columns: repeat(5, minmax(44px, 1fr)); grid-auto-rows: minmax(44px, 1fr); gap: 8px 12px; width: calc(100% - 12px); max-width: 520px; max-height: 640px; padding: 8px; }
-#level-grid button { position: relative; padding: 0 0 14px; font: 400 clamp(19px, 5.9vmin, 28px)/1 "Bagel Fat One"; }
 #level-grid button:focus-visible { outline: 4px solid #fff; outline-offset: 1px; }
 #level-grid button { position: relative; padding: 0 0 14px; font: 400 22px/1 "Bagel Fat One"; }
 #level-grid button { background: var(--tile); }

@@ -49,7 +49,7 @@ test('every award has a sticker', () => {
 function setUpAnnouncer(context) {
   context.mock.timers.enable({ apis: ['setTimeout'] });
   const shown = [];
-  return { shown, announcer: createAnnouncer({ show: (announcement) => shown.push(announcement) }), pass: (time) => context.mock.timers.tick(time) };
+  return { shown, announcer: createAnnouncer({ show: (announcements) => shown.push(announcements) }), pass: (time) => context.mock.timers.tick(time) };
 }
 
 test('announcements follow one another and the last one stays', (context) => {
@@ -58,11 +58,11 @@ test('announcements follow one another and the last one stays', (context) => {
   assert.deepEqual(shown, []);
   announcer.add(['one', 'two']);
   announcer.add(['three']);
-  assert.deepEqual(shown, ['one']);
+  assert.deepEqual(shown, [['one']]);
   pass(ANNOUNCEMENT_TIME);
   pass(ANNOUNCEMENT_TIME);
   pass(ANNOUNCEMENT_TIME * 5);
-  assert.deepEqual(shown, ['one', 'two', 'three']);
+  assert.deepEqual(shown, [['one'], ['two'], ['three']]);
 });
 
 test('announcements wait while the screen is hidden and go away when dismissed', (context) => {
@@ -70,11 +70,26 @@ test('announcements wait while the screen is hidden and go away when dismissed',
   announcer.add(['one', 'two']);
   announcer.pause();
   pass(ANNOUNCEMENT_TIME * 2);
-  assert.deepEqual(shown, ['one']);
+  assert.deepEqual(shown, [['one']]);
   announcer.resume();
   pass(ANNOUNCEMENT_TIME);
-  assert.deepEqual(shown, ['one', 'one', 'two']);
+  assert.deepEqual(shown, [['one'], ['one'], ['two']]);
   announcer.dismiss();
   pass(ANNOUNCEMENT_TIME * 2);
-  assert.deepEqual(shown.slice(3), [null]);
+  assert.deepEqual(shown.slice(3), [[]]);
+});
+
+test('announcements shown together stay until dismissed, then follow one another again', (context) => {
+  const { shown, announcer, pass } = setUpAnnouncer(context);
+  announcer.add(['one', 'two', 'three']);
+  pass(ANNOUNCEMENT_TIME);
+  announcer.showAll();
+  pass(ANNOUNCEMENT_TIME * 5);
+  announcer.pause();
+  announcer.resume();
+  assert.deepEqual(shown, [['one'], ['two'], ['two', 'three'], ['two', 'three']]);
+  announcer.dismiss();
+  announcer.add(['four', 'five']);
+  pass(ANNOUNCEMENT_TIME);
+  assert.deepEqual(shown.slice(4), [[], ['four'], ['five']]);
 });

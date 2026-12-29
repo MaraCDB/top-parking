@@ -49,6 +49,8 @@ function isGoalCovered({ pieces, size }, { id, goal: [row, col], ...piece }) {
   return cellsOf({ ...piece, row, col }, size).every((cell) => others.has(cell));
 }
 
+const drawPrize = ({ id, page, heading, title, fence }) => `<button type="button" class="prize" data-award="${id}" data-page="${page}">${drawSticker(id)}<span>${heading}<b>${title}</b>${fence}</span></button>`;
+
 const preventFling = (event) => event.preventDefault();
 
 /**
@@ -60,7 +62,7 @@ export function createPlayScreen({ root, store, hintFinder, isMotionReduced, onE
   const board = find('#board');
   const message = find('#message');
   const messageText = find('#message span');
-  const prize = find('#prize');
+  const prizes = find('#prizes');
   const hintButton = find('#hint');
   const undoButton = find('#undo');
   const behindResult = find('#behind-result');
@@ -70,6 +72,7 @@ export function createPlayScreen({ root, store, hintFinder, isMotionReduced, onE
   let attempt = null;
   let heldId = null;
   let isAsking = false;
+  let isWaitingForNewPress = false;
   let bubbleTimer;
 
   const elementOf = (id) => board.querySelector(`[data-id="${id}"]`);
@@ -85,13 +88,14 @@ export function createPlayScreen({ root, store, hintFinder, isMotionReduced, onE
   const card = createResultCard({
     show() {
       find('#result-text').textContent = winText(attempt.moves, levelIndex === LEVELS.length - 1);
-      find('#result-news').append(prize);
+      announcer.showAll();
+      find('#result-news').append(prizes);
       behindResult.inert = true;
       resultLayer.hidden = false;
       find('#next').focus({ preventScroll: true });
     },
     hide() {
-      find('#news').append(prize);
+      find('#news').append(prizes);
       behindResult.inert = false;
       resultLayer.hidden = true;
     },
@@ -170,18 +174,14 @@ export function createPlayScreen({ root, store, hintFinder, isMotionReduced, onE
   };
 
   const announcer = createAnnouncer({
-    show(announcement) {
-      prize.hidden = !announcement;
-      if (!announcement) {
-        prize.replaceChildren();
-        delete prize.dataset.award;
-        return;
-      }
-      const { id, page, heading, title, fence } = announcement;
-      const isNew = prize.dataset.award !== id;
-      Object.assign(prize.dataset, { award: id, page });
-      prize.innerHTML = `${drawSticker(id)}<span>${heading}<b>${title}</b>${fence}</span>`;
-      if (isNew) onEvent('sticker', { id });
+    show(announcements) {
+      const buttons = [...prizes.children];
+      const hadFocus = prizes.contains(document.activeElement);
+      const added = announcements.filter(({ id }) => buttons.every(({ dataset }) => dataset.award !== id));
+      buttons.filter(({ dataset }) => announcements.every(({ id }) => id !== dataset.award)).forEach((button) => button.remove());
+      prizes.insertAdjacentHTML('beforeend', added.map(drawPrize).join(''));
+      if (hadFocus && !prizes.contains(document.activeElement)) prizes.firstElementChild?.focus({ preventScroll: true });
+      if (added.length) onEvent('sticker');
     },
   });
 
@@ -205,7 +205,15 @@ export function createPlayScreen({ root, store, hintFinder, isMotionReduced, onE
     if (result.isPlaced) onEvent('home', { kind });
     result.opened.forEach((leaving) => onEvent('barrier', { kind: leaving }));
     if (result.hasLeft) onEvent('leave', { kind });
-    if (result.isSolved) finishLevel();
+    if (result.isSolved) {
+      finishLevel();
+      return;
+    }
+    const element = elementOf(id);
+    if (result.hasLeft && element === document.activeElement && !element.classList.contains('is-carried')) {
+      isWaitingForNewPress = true;
+      focusBoard();
+    }
   };
 
   const letGo = () => {
@@ -283,7 +291,7 @@ export function createPlayScreen({ root, store, hintFinder, isMotionReduced, onE
     card.close();
     announcer.dismiss();
     message.dataset.rule = levelText(LEVELS, index);
-    board.setAttribute('aria-label', `Parcheggio, livello ${index + 1}`);
+    board.setAttribute('aria-label', `Parcheggio, livello ${index + 1}: muovi i mezzi con le frecce`);
     const view = viewOf(attempt.size);
     board.setAttribute('viewBox', Object.values(view).join(' '));
     board.style.setProperty('--ratio', view.width / view.height);
@@ -305,6 +313,8 @@ export function createPlayScreen({ root, store, hintFinder, isMotionReduced, onE
     const id = event.target.closest('.vehicle')?.dataset.id;
     if (!id || !isArrow(event.key)) return;
     event.preventDefault();
+    if (event.repeat && isWaitingForNewPress) return;
+    isWaitingForNewPress = false;
     if (pointer.isHolding) return;
     const result = moveWithArrow(attempt, id, event.key);
     if (!result) return;
@@ -321,7 +331,10 @@ export function createPlayScreen({ root, store, hintFinder, isMotionReduced, onE
   find('#go-home').addEventListener('click', () => onOpen('home'));
   find('#open-levels').addEventListener('click', () => onOpen('levels'));
   find('#open-album').addEventListener('click', () => onOpen('album'));
-  prize.addEventListener('click', () => onOpen('album', Number(prize.dataset.page)));
+  prizes.addEventListener('click', ({ target }) => {
+    const prize = target.closest('.prize');
+    if (prize) onOpen('album', Number(prize.dataset.page));
+  });
 
   const freeze = () => {
     announcer.pause();

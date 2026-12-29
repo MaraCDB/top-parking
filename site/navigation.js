@@ -54,6 +54,11 @@ export function createNavigation({ show: showScreen, screens }) {
   };
 
   return {
+    /** True when leaving the page would lose the moves of a level. */
+    get isLevelUnderway() {
+      const isAttemptOpen = shown === 'game' || (shown === 'album' && isAlbumOverGame);
+      return (isAttemptOpen ? screens.play.levelUnderway : waitingLevel) !== null;
+    },
     openHome,
     openLevels,
     openAlbumFromLevels() {

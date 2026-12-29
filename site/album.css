@@ -9,7 +9,7 @@
 .page nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .page nav button { padding: 6px 2px; }
 .page nav [aria-pressed="true"] { background: var(--page); box-shadow: inset 0 -5px 0 #23264d; }
-.page text, #prize text { font-family: "Bagel Fat One"; }
+.page text, .prize text { font-family: "Bagel Fat One"; }
 .page ul { display: grid; grid-template: repeat(3, minmax(148px, 1fr)) / repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
 .page li { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto minmax(2.4em, auto); justify-items: center; min-height: 0; padding: 6px; border: 3px dashed #5d7c8d; border-radius: 18px; background: #dff3f9; text-align: center; font-size: 12.5px; line-height: 1.2; }
 .page li.is-won { border: 3px solid #23264d; background: var(--page); }

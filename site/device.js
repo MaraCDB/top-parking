@@ -4,6 +4,7 @@ export const FRAME_KEY = 'top-parking.frame';
 const PHONE_QUERY = '(min-width: 560px) and (min-height: 560px) and (hover: hover) and (pointer: fine)';
 const CONSOLE_QUERY = '(min-width: 1120px) and (min-height: 560px) and (hover: hover) and (pointer: fine)';
 const INSTALLED_QUERY = '(display-mode: fullscreen), (display-mode: standalone)';
+const RELOAD_DELAY = 500;
 const FRAME_HTML = `<div id="outside"></div>
 <div id="versions" role="group" aria-label="Cornice"><button type="button" data-choice="phone"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>Telefono</button><button type="button" data-choice="console"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6.5 10v4M4.5 12h4M17.5 11v.1M15.5 13.5v.1"/></svg>Console</button></div>
 <div id="device"><div class="side"><div class="cross"><button type="button" data-key="ArrowUp" aria-label="Su"></button><button type="button" data-key="ArrowLeft" aria-label="Sinistra"></button><i></i><button type="button" data-key="ArrowRight" aria-label="Destra"></button><button type="button" data-key="ArrowDown" aria-label="Giù"></button></div></div><iframe id="screen" title="Top Parking" src="index.html#console"></iframe><div class="side"><div class="letters"><button type="button" data-key="a" aria-label="A, scegli">A</button><button type="button" data-key="b" aria-label="B, indietro">B</button></div></div></div>`;
@@ -66,15 +67,29 @@ export function setUpFullScreen({ button, mode }) {
 }
 
 /**
+ * True when the page has to start again to add or remove the frame: the size of the window asks for it, full screen is off and no level is under way.
+ */
+export const needsReload = ({ isFramed, canFrame, full, isLevelUnderway }) => canFrame !== isFramed && !full && !isLevelUnderway;
+
+/**
  * On a computer with a window large enough, draws the phone or the console with the game inside, in an iframe, and returns true.
- * Otherwise returns false: the game has to start in this page. The page reloads when the window crosses that size.
+ * Otherwise returns false: the game has to start in this page. The page reloads when the window crosses that size, as told by `needsReload`.
  */
 export function startFrame() {
   const canFrame = matchMedia(PHONE_QUERY);
-  canFrame.addEventListener('change', () => location.reload());
-  if (!canFrame.matches) return false;
-
+  const isFramed = canFrame.matches;
   const find = (selector) => document.querySelector(selector);
+  let reloadTimer;
+  canFrame.addEventListener('change', () => {
+    clearTimeout(reloadTimer);
+    reloadTimer = setTimeout(() => {
+      const gameWindow = find('#screen')?.contentWindow ?? window;
+      const isLevelUnderway = Boolean(gameWindow.isLevelUnderway?.());
+      if (needsReload({ isFramed, canFrame: canFrame.matches, full: document.fullscreenElement, isLevelUnderway })) location.reload();
+    }, RELOAD_DELAY);
+  });
+  if (!isFramed) return false;
+
   const canChoose = matchMedia(CONSOLE_QUERY);
   const storage = openStorage();
   let choice = readFrame(storage);

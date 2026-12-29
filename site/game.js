@@ -49,6 +49,7 @@ function startOwnGame(mode) {
   const store = createStore({ storage: openStorage() });
   const game = buildGame({ mode, store, isSoundOn: store.get().sound, isMotionReduced: () => REDUCED_MOTION.matches });
   setUpSoundSwitch({ buttons: soundButtons, store, sounds: game.sounds });
+  window.isLevelUnderway = () => game.navigation.isLevelUnderway;
   if (mode !== 'console') return;
   document.documentElement.classList.add('is-screen');
   window.pressConsoleKey = createKeyPress(game);

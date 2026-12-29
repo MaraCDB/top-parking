@@ -114,3 +114,28 @@ test('going back closes the album or goes home, and stops there', () => {
 test('going back on the home answers no to the open box', () => {
   assert.equal(setUp({ isBoxOpen: true }).navigation.goBack(), true);
 });
+
+test('a level is under way in the game, in the album over it and in the list, until the home', () => {
+  const { navigation } = setUp({ levelUnderway: 0 });
+  assert.equal(navigation.isLevelUnderway, false);
+  navigation.startLevel(0);
+  assert.equal(navigation.isLevelUnderway, true);
+  navigation.openFromGame('album');
+  assert.equal(navigation.isLevelUnderway, true);
+  navigation.closeAlbum();
+  navigation.openFromGame('levels');
+  assert.equal(navigation.isLevelUnderway, true);
+  navigation.openAlbumFromLevels();
+  assert.equal(navigation.isLevelUnderway, true);
+  navigation.closeAlbum();
+  navigation.openHome();
+  assert.equal(navigation.isLevelUnderway, false);
+});
+
+test('a finished or untouched level is not under way', () => {
+  const { navigation } = setUp();
+  navigation.startLevel(0);
+  assert.equal(navigation.isLevelUnderway, false);
+  navigation.openFromGame('album');
+  assert.equal(navigation.isLevelUnderway, false);
+});

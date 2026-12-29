@@ -75,7 +75,7 @@ export function hintText(piece, move, exits = []) {
 /** Sentence shown when a level is finished; the last level has its own. */
 export function winText(moves, isLast) {
   if (isLast) return 'Hai sistemato tutti i parcheggi!';
-  return `Tutto a posto! Hai fatto ${moves} ${moves === 1 ? 'mossa' : 'mosse'}.`;
+  return `Tutto a posto!\nHai fatto ${moves} ${moves === 1 ? 'mossa' : 'mosse'}.`;
 }
 
 const targetOf = ({ kind, leaves, goal }) => (leaves || goal ? TARGETS[kind] : undefined);

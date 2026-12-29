@@ -15,7 +15,7 @@ a:focus-visible { outline: 4px solid #d6286e; outline-offset: 2px; }
 #play:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
 #ask-reset { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); white-space: nowrap; }
 #ask-reset:active { transform: translate(-50%, 2px); }
-#reset { position: absolute; inset: 0; z-index: 1; display: grid; place-content: center; padding: 10px; background: #23264d99; }
+#reset { position: absolute; inset: 0; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; padding: 10px; background: #23264d99; }
 #reset-title { margin: 0; text-align: center; }
 #reset p { line-height: 1.4; }
 

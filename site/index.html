@@ -46,7 +46,7 @@
 <button type="button" class="tag" id="go-home" aria-label="Torna alla home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 9.5V20h12V9.5M10 20v-5h4v5"/></svg></button>
 <p id="message" aria-live="polite"><span></span></p>
 <div id="board-area"><svg id="board" role="group" aria-label="Parcheggio"></svg></div>
-<div id="news" aria-live="polite"><button type="button" id="prize" hidden></button></div>
+<div id="news" aria-live="polite"><div id="prizes"></div></div>
 <footer>
 <button type="button" id="undo" aria-disabled="true">Annulla</button>
 <button type="button" id="hint">Aiuto</button>
@@ -57,7 +57,7 @@
 </footer>
 </div>
 <div id="result" hidden>
-<section role="dialog" aria-modal="true" aria-labelledby="result-text" aria-describedby="prize">
+<section role="dialog" aria-modal="true" aria-labelledby="result-text" aria-describedby="prizes">
 <p id="result-text"></p>
 <div id="result-news" aria-live="polite"></div>
 <div class="choices">
