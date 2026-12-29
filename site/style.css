@@ -9,7 +9,7 @@ button:focus-visible { outline: 4px solid #d6286e; outline-offset: 2px; }
 button[aria-disabled="true"] { border-color: #6f7a99; color: #56607f; background: #dcebf2; cursor: default; }
 .tag { display: grid; place-items: center; min-width: 46px; height: 46px; padding: 0 16px; border: 0; border-radius: 14px; background: #fff; color: #23264d; box-shadow: 0 4px 0 #23264d66; font: 600 16px/1 Lexend, sans-serif; text-decoration: none; cursor: pointer; touch-action: manipulation; }
 .tag:active { transform: translateY(2px); box-shadow: 0 2px 0 #23264d66; }
-.tag svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.tag svg, .sound svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 
 #game { position: relative; isolation: isolate; display: grid; grid: "home message" auto "board board" minmax(0, 1fr) "news news" auto "footer footer" auto / 46px minmax(0, 1fr); gap: 8px; height: 100dvh; padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); overflow: hidden; }
 #game.sky { background-position: 24% 1%, 88% 3%, 0 0; background-size: 11dvh auto, 9dvh auto, auto; }
@@ -24,6 +24,8 @@ button[aria-disabled="true"] { border-color: #6f7a99; color: #56607f; background
 #message:has(span:empty) { visibility: hidden; }
 footer { grid-area: footer; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 #hint { min-width: 72px; }
+#game-sound { display: grid; place-items: center; min-width: 52px; padding: 0; }
+.sound:not(.is-muted) .sound-cross, .is-muted .sound-waves { display: none; }
 #next, #keep-game { min-width: 150px; min-height: 52px; border-color: #8f2114; background: #cf3320; color: #fff; font: 400 20px/1 "Bagel Fat One"; }
 
 #board-area { --room: 8px; grid-area: board; display: grid; grid-template: minmax(0, 62fr) auto minmax(0, 38fr) / minmax(0, 1fr); justify-items: center; min-height: 0; container-type: size; }
@@ -73,7 +75,6 @@ footer { grid-area: footer; display: flex; flex-wrap: wrap; justify-content: cen
   #board-area { --room: clamp(14px, 30cqh - 76.5px, 120px); }
   #news { align-self: end; }
   footer { display: grid; grid-template-columns: 1fr 1fr; }
-  #open-album { grid-column: 1 / -1; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
   #board-area { grid-template-rows: minmax(0, 85fr) auto minmax(0, 15fr); }

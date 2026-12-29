@@ -4,6 +4,7 @@ const RELEASE = 0.01;
 const FADED = 0.004;
 const WOOD = [[1, 1], [2.4, 0.4], [4.1, 0.15]];
 const COWBELL = [[1, 1], [1.504, 0.8], [2.7, 0.3]];
+const BIKE_BELL = [[1, 1], [1.004, 0.8], [1.73, 0.45], [1.738, 0.3], [2.62, 0.25]];
 
 const chain = (...nodes) => nodes.reduce((from, to) => { from.connect(to); return to; });
 
@@ -128,12 +129,22 @@ export const RECIPES = {
     gain: 0.59,
     make: ({ tone }) => [[0, 0.17], [0.23, 0.26]].forEach(([at, seconds]) => tone([850, 1450, 900], seconds, { at, attack: 0.02, hold: 0.5, wobble: { rate: 45, depth: 40 } })),
   },
+  bell: {
+    gain: 0.35,
+    make: ({ ring, noise }) => [
+      [0, 0.8, 0.2], [0.055, 0.7, 0.2], [0.11, 1, 0.2], [0.165, 0.8, 0.45],
+      [0.42, 0.8, 0.2], [0.475, 0.7, 0.2], [0.53, 1, 0.2], [0.585, 0.9, 0.85],
+    ].forEach(([at, strength, seconds]) => {
+      ring(2350, seconds, { at, partials: BIKE_BELL, volume: 0.2 * strength, attack: 0.002 });
+      noise(6000, 0.02, { at, volume: 0.25 * strength, attack: 0.002 });
+    }),
+  },
 };
 
 /** The names that `play` accepts. */
 export const SOUNDS = Object.freeze(Object.keys(RECIPES));
 
-const VOICES = { cow: 'cow', tub: 'duck' };
+const VOICES = { bike: 'bell', cow: 'cow', tub: 'duck' };
 
 /** The sound a vehicle makes when it is taken: its own voice, or the common one. */
 export const soundOf = (kind) => (Object.hasOwn(VOICES, kind) ? VOICES[kind] : 'pick');
@@ -149,16 +160,16 @@ function createOutput(context) {
 /**
  * The player of the sounds. `isOn` is the starting choice and `createContext` makes the audio context, at the first `unlock`.
  * Call `unlock` at every touch: it opens the audio, and wakes it when the phone has stopped it.
- * `play` never fails: without sound, before the first touch or without audio support it does nothing.
+ * `play(name, delay)` starts a sound now or some seconds later. It never fails: without sound, before the first touch or without audio support it does nothing.
  */
-export function createSounds({ createContext, isOn, recipes = RECIPES }) {
+export function createSounds({ createContext, isOn }) {
   let context = null;
   let output = null;
   let isAllowed = isOn;
   let isPaused = false;
   let isTouched = false;
   let isWaking = false;
-  let waitingName = null;
+  let waiting = [];
 
   function open() {
     try {
@@ -168,12 +179,12 @@ export function createSounds({ createContext, isOn, recipes = RECIPES }) {
     }
   }
 
-  function schedule({ gain, make }) {
+  function schedule({ gain, make }, delay) {
     output ??= createOutput(context);
     const level = context.createGain();
     level.gain.value = gain;
     level.connect(output);
-    make(createKit(context, level, context.currentTime + LEAD));
+    make(createKit(context, level, context.currentTime + LEAD + delay));
   }
 
   async function wake() {
@@ -184,16 +195,16 @@ export function createSounds({ createContext, isOn, recipes = RECIPES }) {
     try {
       await context.resume();
     } catch {
-      waitingName = null;
+      waiting = [];
     }
     isWaking = false;
-    const name = waitingName;
-    waitingName = null;
-    if (name) play(name);
+    const missed = waiting;
+    waiting = [];
+    missed.forEach(({ name, delay }) => play(name, delay));
   }
 
   function silence() {
-    waitingName = null;
+    waiting = [];
     output?.disconnect();
     output = null;
     context?.suspend().catch(() => {});
@@ -204,10 +215,10 @@ export function createSounds({ createContext, isOn, recipes = RECIPES }) {
     else silence();
   }
 
-  function play(name) {
-    if (!context || !isAllowed || isPaused || !Object.hasOwn(recipes, name)) return;
-    if (context.state === 'running') schedule(recipes[name]);
-    else if (isWaking) waitingName = name;
+  function play(name, delay = 0) {
+    if (!context || !isAllowed || isPaused || !Object.hasOwn(RECIPES, name)) return;
+    if (context.state === 'running') schedule(RECIPES[name], delay);
+    else if (isWaking) waiting = delay ? [...waiting, { name, delay }] : [{ name, delay }];
   }
 
   return {

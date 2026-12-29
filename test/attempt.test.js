@@ -64,9 +64,9 @@ test('hint is counted once per position', () => {
 
 test('a move reports what happened', () => {
   const attempt = createAttempt(LEVEL);
-  assert.deepEqual(attempt.move('taxi', 1, 3), { hasLeft: false, isPlaced: false, hasOpened: true, isSolved: false });
-  assert.deepEqual(attempt.move('ambulance', 0, 2), { hasLeft: true, isPlaced: false, hasOpened: false, isSolved: false });
-  assert.deepEqual(attempt.move('bike', 4, 4), { hasLeft: false, isPlaced: true, hasOpened: false, isSolved: true });
+  assert.deepEqual(attempt.move('taxi', 1, 3), { hasLeft: false, isPlaced: false, opened: ['ambulance'], isSolved: false });
+  assert.deepEqual(attempt.move('ambulance', 0, 2), { hasLeft: true, isPlaced: false, opened: [], isSolved: false });
+  assert.deepEqual(attempt.move('bike', 4, 4), { hasLeft: false, isPlaced: true, opened: [], isSolved: true });
 });
 
 test('a finished level accepts nothing more', () => {
@@ -87,10 +87,10 @@ test('each barrier opens on its own', () => {
     pieces: [createPiece('ambulance', 'v', 3, 2), createPiece('fire', 'v', 3, 4, EXIT), createPiece('taxi', 'h', 1, 1), createPiece('car', 'h', 2, 4)],
   });
   assert.equal(attempt.size, 6);
-  assert.equal(attempt.move('taxi', 1, 2).hasOpened, false);
-  assert.equal(attempt.move('taxi', 1, 4).hasOpened, true);
-  assert.equal(attempt.move('taxi', 1, 0).hasOpened, false);
-  assert.equal(attempt.move('car', 2, 0).hasOpened, true);
+  assert.deepEqual(attempt.move('taxi', 1, 2).opened, []);
+  assert.deepEqual(attempt.move('taxi', 1, 4).opened, ['ambulance']);
+  assert.deepEqual(attempt.move('taxi', 1, 0).opened, []);
+  assert.deepEqual(attempt.move('car', 2, 0).opened, ['fire']);
   assert.equal(attempt.move('car', 2, 5), null);
   const left = attempt.move('fire', 0, 4);
   assert.deepEqual([left.hasLeft, left.isPlaced, left.isSolved], [true, false, false]);

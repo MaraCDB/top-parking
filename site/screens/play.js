@@ -53,7 +53,7 @@ const preventFling = (event) => event.preventDefault();
 
 /**
  * The game board with its buttons, inside `root`.
- * `onEvent(name, detail)` tells what happens (pick, drop, home, barrier, leave, win, sticker); `onOpen(name, page)` asks for another screen, the album at a given page.
+ * `onEvent(name, detail)` tells what happens (pick, drop, home, barrier, leave, win, sticker), with the `kind` of the vehicle, for `barrier` the one that can now leave; `onOpen(name, page)` asks for another screen, the album at a given page.
  */
 export function createPlayScreen({ root, store, hintFinder, onEvent, onOpen }) {
   const find = (selector) => root.querySelector(selector);
@@ -204,7 +204,7 @@ export function createPlayScreen({ root, store, hintFinder, onEvent, onOpen }) {
     const { kind } = pieceOf(id);
     onEvent('drop', { kind });
     if (result.isPlaced) onEvent('home', { kind });
-    if (result.hasOpened) onEvent('barrier', { kind });
+    result.opened.forEach((leaving) => onEvent('barrier', { kind: leaving }));
     if (result.hasLeft) onEvent('leave', { kind });
     if (result.isSolved) finishLevel();
   };
@@ -312,6 +312,9 @@ export function createPlayScreen({ root, store, hintFinder, onEvent, onOpen }) {
     if (!result) return;
     announcer.dismiss();
     showMove(id, result);
+  });
+  board.addEventListener('take', ({ target }) => {
+    if (!attempt.isSolved) onEvent('pick', { kind: pieceOf(target.dataset.id).kind });
   });
   undoButton.addEventListener('click', undo);
   hintButton.addEventListener('click', askHint);

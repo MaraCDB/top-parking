@@ -29,7 +29,7 @@ export function createAttempt(level) {
       return {
         hasLeft: Boolean(moved.isOut),
         isPlaced: Boolean(moved.goal) && isHome(moved),
-        hasOpened: readyToLeave(pieces, size).some((piece) => !readyBefore.includes(piece.id)),
+        opened: readyToLeave(pieces, size).filter(({ id: readyId }) => !readyBefore.includes(readyId)).map(({ kind }) => kind),
         isSolved: isSolved(pieces),
       };
     },

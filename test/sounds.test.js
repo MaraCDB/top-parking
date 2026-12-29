@@ -1,7 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SOUNDS, createSounds, soundOf } from '../site/sounds.js';
-import { BELL_RECIPES } from '../trials/bells.js';
 
 const settle = () => new Promise((resolve) => { setImmediate(resolve); });
 const LIMITS = { win: 2, leave: 2, bell: 1.5 };
@@ -33,11 +32,11 @@ function fakeContext(state = 'suspended') {
   return context;
 }
 
-function start({ state, isOn = true, recipes } = {}) {
+function start({ state, isOn = true } = {}) {
   const context = fakeContext(state);
   const made = { count: 0 };
   const createContext = () => { made.count += 1; return context; };
-  return { context, made, sounds: createSounds({ createContext, isOn, recipes }) };
+  return { context, made, sounds: createSounds({ createContext, isOn }) };
 }
 
 test('nothing plays before the first touch', () => {
@@ -61,6 +60,24 @@ test('the first touch already plays its sound', async () => {
   await settle();
   await settle();
   assert.ok(context.sources.length > 0);
+});
+
+test('a delay moves a sound later, also when the audio is still waking', async () => {
+  const { context, sounds } = start({ state: 'running' });
+  sounds.unlock();
+  sounds.play('pick');
+  sounds.play('pick', 2);
+  assert.ok(Math.abs(context.sources[1].from - context.sources[0].from - 2) < 1e-9);
+
+  const sleeping = start();
+  sleeping.context.resume = async () => { await settle(); sleeping.context.state = 'running'; };
+  sleeping.sounds.unlock();
+  sleeping.sounds.play('pick');
+  sleeping.sounds.play('pick');
+  sleeping.sounds.play('pick', 1);
+  await settle();
+  await settle();
+  assert.deepEqual(sleeping.context.sources.map(({ from }) => Math.floor(from)), [0, 1]);
 });
 
 test('muted game plays nothing', async () => {
@@ -141,28 +158,18 @@ test('a sound that does not exist is ignored', () => {
   assert.equal(context.sources.length, 0);
 });
 
-function checkLengths(names, recipes) {
-  for (const name of names) {
-    const { context, sounds } = start({ state: 'running', recipes });
+test('every sound starts and stops', () => {
+  assert.deepEqual(SOUNDS, ['pick', 'drop', 'home', 'barrier', 'leave', 'win', 'sticker', 'cow', 'duck', 'bell']);
+  for (const name of SOUNDS) {
+    const { context, sounds } = start({ state: 'running' });
     sounds.unlock();
     sounds.play(name);
     assert.ok(context.sources.length > 0, name);
-    const limit = LIMITS[name.split('-')[0]] ?? 1;
+    const limit = LIMITS[name] ?? 1;
     context.sources.forEach(({ from, to }) => assert.ok(from >= 0 && to > from && to < limit, `${name} from ${from} to ${to}`));
   }
-}
-
-test('every sound starts and stops', () => {
-  assert.deepEqual(SOUNDS, ['pick', 'drop', 'home', 'barrier', 'leave', 'win', 'sticker', 'cow', 'duck']);
-  checkLengths(SOUNDS);
 });
 
-test('every bell of the trial starts and stops', () => {
-  const names = Object.keys(BELL_RECIPES);
-  assert.deepEqual(names, ['bell-D', 'bell-E', 'bell-F', 'bell-G', 'bell-H', 'bell-I']);
-  checkLengths(names, BELL_RECIPES);
-});
-
-test('two vehicles have their own voice, and the bike waits for its bell', () => {
-  assert.deepEqual(['cow', 'tub', 'bike', 'ambulance', 'toString'].map(soundOf), ['cow', 'duck', 'pick', 'pick', 'pick']);
+test('three vehicles have their own voice, the others share one', () => {
+  assert.deepEqual(['cow', 'tub', 'bike', 'ambulance', 'toString'].map(soundOf), ['cow', 'duck', 'bell', 'pick', 'pick']);
 });

@@ -36,6 +36,7 @@ export function nextFocus(current, targets, key) {
  * The buttons of the drawn console, acting on the page `root` (a document).
  * The cross chooses, or moves the vehicle in hand; A takes and leaves a vehicle and presses the buttons;
  * B leaves the vehicle, otherwise calls `goBack`. What is chosen is what has the focus.
+ * Taking a vehicle sends it a `take` event.
  * A vehicle that has just driven out still counts as in hand for one key, so that B pressed to leave it does not go back.
  */
 export function createControls({ root, goBack }) {
@@ -100,6 +101,7 @@ export function createControls({ root, goBack }) {
     else {
       carried = chosen;
       carried.classList.add('is-carried');
+      carried.dispatchEvent(new Event('take', { bubbles: true }));
     }
   };
 

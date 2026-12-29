@@ -175,9 +175,26 @@ Regole:
 - Ogni figurina si annuncia una volta sola, con un cartellino che apre l'album alla pagina giusta.
 - Una pagina completa regala un recinto, che cambia solo l'aspetto: Mezzi gomme colorate, Incontri paperelle, Livelli girasoli, Mosse caramelle. All'inizio c'è la siepe, e si può sempre rimettere.
 
-## 8. Suoni **[proposta, mai discussi con Mara]**
+## 8. Suoni
 
-Come in Top Sports: effetti brevi e buffi creati dal codice, niente musica. Uno per: mezzo preso, mezzo lasciato, mezzo al suo posto, sbarra che si alza, ambulanza che parte, livello finito, figurina vinta. Alcuni mezzi hanno il loro verso (mucca, papera, campanello). Il suono è acceso all'inizio e parte solo dopo il primo tocco. Mara li ascolta in una pagina di prova prima che entrino nel gioco.
+Come in Top Sports: effetti brevi e buffi creati dal codice, niente musica. Uno per: mezzo preso, mezzo lasciato, mezzo al suo posto, sbarra che si alza, ambulanza che parte, livello finito, figurina vinta. Alcuni mezzi hanno il loro verso (mucca, papera, campanello). Il suono è acceso all'inizio e parte solo dopo il primo tocco. Nessun file audio.
+
+I dieci suoni, tutti scelti e approvati da Mara a orecchio il 2026-12-29:
+
+| Quando | Suono |
+|---|---|
+| Mezzo preso | un "pop" che sale |
+| Mezzo lasciato | due colpetti di legno |
+| Mezzo al suo posto | fischietto a scivolo e uno scatto |
+| Sbarra che si alza | una molla |
+| Ambulanza o pompieri che partono | carillon a due note che si allontana |
+| Livello finito | carillon |
+| Figurina vinta | si stacca e si attacca |
+| Mucca presa | campanaccio |
+| Vasca presa | paperella di gomma |
+| Bici presa | campanello piccolo e squillante |
+
+Come si sentono **[proposta]**: preso e lasciato suonano subito; gli altri aspettano il loro turno, così quando arrivano insieme si sentono tutti. Con i tasti ogni passo suona come "lasciato". Annulla, Aiuto e Ricomincia non hanno suono. "Riduci movimento" non toglie i suoni. Quando la pagina è nascosta i suoni si fermano. L'altoparlante, con le onde o con una croce, è in alto a destra nella home e accanto ad "Album" nel gioco.
 
 ## 9. Costruzione
 

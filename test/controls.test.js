@@ -87,6 +87,18 @@ test('controls carry a vehicle', () => {
   assert.equal(readBacks(), 1);
 });
 
+test('A tells once that a vehicle is taken, not at every step', () => {
+  const { button, vehicle, controls } = setUp();
+  let takes = 0;
+  [button, vehicle].forEach((element) => element.addEventListener('take', () => { takes += 1; }));
+  vehicle.focus();
+  ['a', 'ArrowRight', 'ArrowUp', 'a'].forEach(controls.press);
+  assert.equal(takes, 1);
+  button.focus();
+  controls.press('a');
+  assert.equal(takes, 1);
+});
+
 test('A leaves the vehicle too, and then the cross chooses again', () => {
   const { page, vehicle, far, moves, controls } = setUp();
   vehicle.focus();
