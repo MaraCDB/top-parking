@@ -16,23 +16,11 @@ function fitScene(scene, button) {
   });
 }
 
-function setUpFullscreen(button) {
-  const installed = matchMedia('(display-mode: fullscreen), (display-mode: standalone)');
-  const update = () => {
-    button.hidden = !document.fullscreenEnabled || Boolean(document.fullscreenElement) || installed.matches;
-  };
-  button.addEventListener('click', () => document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}));
-  installed.addEventListener('change', update);
-  document.addEventListener('fullscreenchange', update);
-  update();
-}
-
-/** The first screen, inside `root`: city, car park, link to the Lab, full screen, start again (not inside another game); `onPlay` is called by "Gioca". */
+/** The first screen, inside `root`: city, car park, link to the Lab, start again (not inside another game); `onPlay` is called by "Gioca". */
 export function createHomeScreen({ root, store, mode, onPlay }) {
   const scene = root.querySelector('#scene');
   const playButton = root.querySelector('#play');
   new ResizeObserver(() => fitScene(scene, playButton)).observe(scene);
-  setUpFullscreen(root.querySelector('#fullscreen'));
   playButton.addEventListener('click', () => onPlay());
 
   const offerReset = () => resetBox.setOffered(mode !== 'embedded' && hasProgress(store.get()));
@@ -52,5 +40,11 @@ export function createHomeScreen({ root, store, mode, onPlay }) {
   return {
     /** Puts the keyboard on "Gioca". */
     focus,
+    /** Closes the box that asks before starting again; returns false when it was not open. */
+    closeBox() {
+      if (!resetBox.isOpen) return false;
+      resetBox.close();
+      return true;
+    },
   };
 }

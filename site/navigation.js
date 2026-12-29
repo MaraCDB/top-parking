@@ -3,9 +3,15 @@
  * From the list of the levels, choosing again the level left under way resumes it; the home forgets it.
  * The album leads back to the screen it was opened from.
  */
-export function createNavigation({ show, screens }) {
+export function createNavigation({ show: showScreen, screens }) {
+  let shown = 'home';
   let waitingLevel = null;
   let isAlbumOverGame = false;
+
+  const show = (name) => {
+    shown = name;
+    showScreen(name);
+  };
 
   const openHome = () => {
     waitingLevel = null;
@@ -23,6 +29,30 @@ export function createNavigation({ show, screens }) {
     screens.album.open(page);
   };
 
+  const closeAlbum = () => {
+    if (!isAlbumOverGame) {
+      openLevels();
+      return;
+    }
+    show('game');
+    screens.play.resume();
+  };
+
+  const openFromGame = (name, page) => {
+    screens.play.stop();
+    if (name === 'album') {
+      isAlbumOverGame = true;
+      openAlbum(page);
+      return;
+    }
+    if (name === 'home') {
+      openHome();
+      return;
+    }
+    waitingLevel = screens.play.levelUnderway;
+    openLevels();
+  };
+
   return {
     openHome,
     openLevels,
@@ -30,27 +60,15 @@ export function createNavigation({ show, screens }) {
       isAlbumOverGame = false;
       openAlbum();
     },
-    closeAlbum() {
-      if (!isAlbumOverGame) {
-        openLevels();
-        return;
-      }
-      show('game');
-      screens.play.resume();
-    },
-    openFromGame(name, page) {
-      screens.play.stop();
-      if (name === 'album') {
-        isAlbumOverGame = true;
-        openAlbum(page);
-        return;
-      }
-      if (name === 'home') {
-        openHome();
-        return;
-      }
-      waitingLevel = screens.play.levelUnderway;
-      openLevels();
+    closeAlbum,
+    openFromGame,
+    /** Goes back by one step: closes the box of the home or the album, otherwise goes home. Returns false when there is nothing to go back to. */
+    goBack() {
+      if (shown === 'home') return screens.home.closeBox();
+      if (shown === 'album') closeAlbum();
+      else if (shown === 'game') openFromGame('home');
+      else openHome();
+      return true;
     },
     startLevel(index) {
       show('game');

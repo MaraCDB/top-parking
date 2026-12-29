@@ -1,0 +1,37 @@
+[data-frame] { overflow: hidden; background: #ffdf85; }
+[data-frame] > main { display: none; }
+[data-frame] { display: grid; place-items: center; }
+#versions, #outside { position: fixed; z-index: 5; top: 12px; display: flex; gap: 8px; }
+#versions { right: 16px; }
+#outside { left: 16px; }
+#versions button { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 8px 14px; border: 0; background: #fff; box-shadow: 0 4px 0 #23264d66; font-size: 15px; }
+#versions [aria-pressed="true"] { background: #23264d; color: #fff; }
+#versions svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+#screen { display: block; border: 0; background: #bfe8f5; }
+.is-screen { scrollbar-width: none; }
+[data-frame="phone"] #device { margin-top: 48px; }
+[data-frame="phone"] #screen { --height: min(calc(100vh - 104px), 860px); height: var(--height); width: max(360px, calc(var(--height) * .49)); border-radius: 38px; box-shadow: 0 0 0 12px #23264d, 0 0 0 15px #463a78, 0 22px 0 #d9a93a; }
+[data-frame="phone"] .side { display: none; }
+[data-frame="console"] #device { --height: min(calc(100vh - 186px), calc((100vw - 390px) / 1.6)); display: grid; grid-template-columns: 164px auto 164px; align-items: center; margin-top: 44px; padding: 34px 8px 42px; border-radius: 56px 56px 96px 96px; background: linear-gradient(160deg, #8867d6, #6a48b8 45%, #5a3aa6); box-shadow: inset 0 5px 0 #a98eea, inset 0 -10px 0 #46308a, 0 14px 0 #d9a93a; }
+[data-frame="console"] #screen { height: var(--height); width: calc(var(--height) * 1.6); border-radius: 18px; box-shadow: 0 0 0 14px #23264d; }
+.side { display: grid; justify-items: center; gap: 46px; }
+.side:first-child { padding-right: 14px; }
+.side:last-child { padding-left: 14px; }
+.cross { display: grid; grid-template: repeat(3, 44px) / repeat(3, 44px); }
+.cross button, .cross i { min-height: 0; padding: 0; border: 0; border-radius: 0; background: #23264d; }
+.cross button:active { background: #463a78; }
+.cross i { grid-area: 2 / 2; }
+.cross [data-key="ArrowUp"] { grid-area: 1 / 2; border-radius: 12px 12px 0 0; }
+.cross [data-key="ArrowLeft"] { grid-area: 2 / 1; border-radius: 12px 0 0 12px; }
+.cross [data-key="ArrowRight"] { grid-area: 2 / 3; border-radius: 0 12px 12px 0; }
+.cross [data-key="ArrowDown"] { grid-area: 3 / 2; border-radius: 0 0 12px 12px; }
+.letters { display: grid; grid-template: 56px 56px / 56px 56px; gap: 4px; }
+.letters button { padding: 0; border: 0; border-radius: 50%; color: #fff; box-shadow: 0 5px 0 #23264d; font: 400 24px/1 "Bagel Fat One"; }
+.letters button:active { transform: translateY(3px); box-shadow: 0 2px 0 #23264d; }
+.letters [data-key="a"] { grid-area: 1 / 2; background: #cf3320; }
+.letters [data-key="b"] { grid-area: 2 / 1; background: #1f7a4c; }
+.is-chosen { outline: 5px solid #d6286e !important; outline-offset: 3px; }
+.vehicle.is-chosen { outline: none !important; }
+.vehicle.is-chosen .focus { fill: #fff; stroke: #d6286e; stroke-width: 9; }
+.vehicle.is-carried { filter: drop-shadow(0 7px 0 #23264d55); }
+.vehicle.is-carried .focus { fill: #d6286e; stroke-width: 16; }

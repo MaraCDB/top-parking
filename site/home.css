@@ -28,5 +28,6 @@ a:focus-visible { outline: 4px solid #d6286e; outline-offset: 2px; }
   #logo { inset: 10px 160px 60%; }
   #play { bottom: max(14px, 5%); }
   #ask-reset { inset: calc(70px + env(safe-area-inset-top)) auto auto 12px; transform: none; }
+  #home:has(#lab[hidden]) #ask-reset { top: calc(12px + env(safe-area-inset-top)); }
   #ask-reset:active { transform: translateY(2px); }
 }

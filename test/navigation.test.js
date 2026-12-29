@@ -2,11 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createNavigation } from '../site/navigation.js';
 
-function setUp({ levelUnderway = null } = {}) {
+function setUp({ levelUnderway = null, isBoxOpen = false } = {}) {
   const calls = [];
   const note = (name) => (detail) => { calls.push(detail === undefined ? name : `${name} ${detail}`); };
   const screens = {
-    home: { focus: note('focus home') },
+    home: { focus: note('focus home'), closeBox: () => isBoxOpen },
     levels: { render: note('list') },
     album: { open: note('album') },
     play: { start: note('start'), resume: note('resume'), stop: note('stop'), levelUnderway },
@@ -88,4 +88,29 @@ test('the album opened from the levels goes back there and keeps the level under
   assert.deepEqual(takeCalls(), ['show levels', 'list']);
   navigation.startLevel(4);
   assert.deepEqual(takeCalls(), ['show game', 'resume']);
+});
+
+test('going back closes the album or goes home, and stops there', () => {
+  const { navigation, takeCalls } = setUp();
+  assert.equal(navigation.goBack(), false);
+  assert.deepEqual(takeCalls(), []);
+  navigation.openLevels();
+  navigation.openAlbumFromLevels();
+  takeCalls();
+  assert.equal(navigation.goBack(), true);
+  assert.deepEqual(takeCalls(), ['show levels', 'list']);
+  assert.equal(navigation.goBack(), true);
+  assert.deepEqual(takeCalls(), ['show home', 'focus home']);
+  navigation.startLevel(0);
+  navigation.openFromGame('album');
+  takeCalls();
+  assert.equal(navigation.goBack(), true);
+  assert.deepEqual(takeCalls(), ['show game', 'resume']);
+  assert.equal(navigation.goBack(), true);
+  assert.deepEqual(takeCalls(), ['stop', 'show home', 'focus home']);
+  assert.equal(navigation.goBack(), false);
+});
+
+test('going back on the home answers no to the open box', () => {
+  assert.equal(setUp({ isBoxOpen: true }).navigation.goBack(), true);
 });
