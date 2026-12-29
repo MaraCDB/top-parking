@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SOUNDS, createSounds, soundOf } from '../site/sounds.js';
-import { VERSION_RECIPES } from '../trials/sound-variants.js';
+import { BELL_RECIPES } from '../trials/bells.js';
 
 const settle = () => new Promise((resolve) => { setImmediate(resolve); });
-const LONG_SOUNDS = ['win', 'leave'];
+const LIMITS = { win: 2, leave: 2, bell: 1.5 };
 
 function fakeParam() {
   const check = (value, time) => assert.ok(Number.isFinite(value) && Number.isFinite(time));
@@ -147,23 +147,22 @@ function checkLengths(names, recipes) {
     sounds.unlock();
     sounds.play(name);
     assert.ok(context.sources.length > 0, name);
-    const limit = LONG_SOUNDS.includes(name.split('-')[0]) ? 2 : 1;
+    const limit = LIMITS[name.split('-')[0]] ?? 1;
     context.sources.forEach(({ from, to }) => assert.ok(from >= 0 && to > from && to < limit, `${name} from ${from} to ${to}`));
   }
 }
 
 test('every sound starts and stops', () => {
-  assert.deepEqual(SOUNDS, ['pick', 'drop', 'home', 'barrier', 'leave', 'win', 'sticker', 'cow', 'duck', 'bell']);
+  assert.deepEqual(SOUNDS, ['pick', 'drop', 'home', 'barrier', 'leave', 'win', 'sticker', 'cow', 'duck']);
   checkLengths(SOUNDS);
 });
 
-test('every version of the trial starts and stops', () => {
-  const names = Object.keys(VERSION_RECIPES);
-  assert.equal(names.length, 30);
-  assert.equal(new Set(Object.values(VERSION_RECIPES)).size, 30);
-  checkLengths(names, VERSION_RECIPES);
+test('every bell of the trial starts and stops', () => {
+  const names = Object.keys(BELL_RECIPES);
+  assert.deepEqual(names, ['bell-D', 'bell-E', 'bell-F', 'bell-G', 'bell-H', 'bell-I']);
+  checkLengths(names, BELL_RECIPES);
 });
 
-test('three vehicles have their own voice', () => {
-  assert.deepEqual(['cow', 'tub', 'bike', 'ambulance', 'toString'].map(soundOf), ['cow', 'duck', 'bell', 'pick', 'pick']);
+test('two vehicles have their own voice, and the bike waits for its bell', () => {
+  assert.deepEqual(['cow', 'tub', 'bike', 'ambulance', 'toString'].map(soundOf), ['cow', 'duck', 'pick', 'pick', 'pick']);
 });
