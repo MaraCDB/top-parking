@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prova: Top Parking dentro Top Pop Ville</title>
+<link rel="icon" href="data:,">
+<style>
+body { margin: 0; min-height: 100vh; box-sizing: border-box; padding: 16px; display: grid; justify-items: center; align-content: start; gap: 16px; background: #ffc629; color: #23264d; font: 16px/1.45 system-ui, sans-serif; }
+h1 { margin: 0; font-size: 22px; }
+button, label { font: inherit; }
+button { border: 0; border-radius: 12px; padding: 10px 16px; background: #23264d; color: #fff; cursor: pointer; }
+fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; }
+#device { display: grid; grid-template-columns: 150px auto 150px; align-items: center; justify-items: center; padding: 30px 8px 38px; border-radius: 50px 50px 86px 86px; background: #6a48b8; }
+#screen { position: relative; width: 800px; height: 500px; display: grid; place-items: center; overflow: hidden; border-radius: 18px; background: #d9f0f6; box-shadow: 0 0 0 14px #2c2350; text-align: center; }
+#screen.is-phone { width: 380px; height: 760px; }
+#screen.is-small { width: 281px; height: 574px; }
+.pad { display: grid; grid-template-columns: repeat(3, 38px); }
+.pad button { height: 38px; padding: 0; border-radius: 6px; background: #2c2350; }
+.actions { display: flex; gap: 10px; }
+.actions button { width: 52px; height: 52px; padding: 0; border-radius: 50%; background: #c9321f; font-weight: 700; }
+pre { box-sizing: border-box; width: 100%; max-width: 900px; max-height: 240px; margin: 0; overflow: auto; padding: 12px; border-radius: 12px; background: #fff; font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>Prova: Top Parking dentro Top Pop Ville</h1>
+<fieldset>
+  <label>Schermo <select id="size"><option value="">console</option><option value="is-phone">telefono</option><option value="is-small">telefono piccolo</option></select></label>
+  <label><input type="checkbox" id="sound" checked> suoni</label>
+  <label><input type="checkbox" id="motion"> riduci movimento</label>
+  <label id="pause-label"><input type="checkbox" id="pause"> pausa</label>
+  <button id="close">La città chiude il gioco</button>
+  <button id="reset">Cancella i progressi di prova</button>
+</fieldset>
+<div id="device">
+  <div class="pad"><i></i><button data-key="ArrowUp" aria-label="Su">↑</button><i></i><button data-key="ArrowLeft" aria-label="Sinistra">←</button><i></i><button data-key="ArrowRight" aria-label="Destra">→</button><i></i><button data-key="ArrowDown" aria-label="Giù">↓</button><i></i></div>
+  <div id="screen"><div><strong>Il parcheggio della città</strong><p id="progress"></p><button id="open">Entra nel parcheggio</button></div></div>
+  <div class="actions"><button data-key="b">B</button><button data-key="a">A</button></div>
+</div>
+<pre id="log"></pre>
+<script type="module">
+const PREFIX = 'top-parking:';
+const STORAGE_KEY = 'prova-top-parking';
+const find = (id) => document.getElementById(id);
+const messageCounts = {};
+let state = null;
+let frame = null;
+try { state = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch { state = null; }
+
+const send = (type, content = {}) => frame?.contentWindow.postMessage({ type: PREFIX + type, version: 1, ...content }, location.origin);
+
+function showCity() {
+  find('progress').textContent = `Livelli finiti: ${Object.keys(state?.levels ?? {}).length}. Figurine vinte: ${state?.won?.length ?? 0}.`;
+  find('log').textContent = `messaggi: ${JSON.stringify(messageCounts)}\n${state ? JSON.stringify(state, null, 1) : 'Nessuno stato salvato'}`;
+}
+
+function closeFrame() {
+  frame?.remove();
+  frame = null;
+  find('pause').checked = false;
+}
+
+function receive({ origin, source, data }) {
+  if (!frame || origin !== location.origin || source !== frame.contentWindow || data?.version !== 1) return;
+  messageCounts[data.type] = (messageCounts[data.type] ?? 0) + 1;
+  if (data.type === `${PREFIX}ready`) {
+    send('open', { state, sound: find('sound').checked, reducedMotion: find('motion').checked });
+    send('pause', { on: find('pause').checked });
+    frame.focus();
+  }
+  if (data.state) {
+    state = data.state;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+  if (data.type === `${PREFIX}error`) console.error(data.code);
+  if ([`${PREFIX}close`, `${PREFIX}error`].includes(data.type)) closeFrame();
+  showCity();
+}
+
+window.addEventListener('message', receive);
+find('open').addEventListener('click', () => {
+  if (frame) return;
+  frame = document.createElement('iframe');
+  frame.title = 'Top Parking';
+  frame.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0';
+  frame.src = '../site/#incorporato';
+  find('screen').append(frame);
+});
+find('size').addEventListener('change', ({ target }) => { find('screen').className = target.value; });
+find('pause').addEventListener('change', ({ target }) => send('pause', { on: target.checked }));
+find('close').addEventListener('click', () => send('close'));
+find('reset').addEventListener('click', () => {
+  closeFrame();
+  state = null;
+  localStorage.removeItem(STORAGE_KEY);
+  showCity();
+});
+document.querySelectorAll('[data-key], #pause-label').forEach((element) => {
+  element.addEventListener('mousedown', (event) => event.preventDefault());
+});
+document.querySelectorAll('[data-key]').forEach((button) => {
+  button.addEventListener('pointerdown', () => send('key', { key: button.dataset.key, down: true }));
+  button.addEventListener('pointerup', () => send('key', { key: button.dataset.key, down: false }));
+});
+showCity();
+</script>
+</body>
+</html>

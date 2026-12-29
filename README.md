@@ -18,7 +18,7 @@ Aprendo `index.html` con un doppio clic i moduli non si caricano: serve un serve
 
 Dopo la prima apertura il gioco funziona anche senza rete, e questo vale anche in locale: il browser continua a mostrare la versione salvata finché non cambia `CACHE` in `site/sw.js`. Per vedere subito le modifiche, negli strumenti del browser attivare "Bypass for network" (Application, Service workers).
 
-Dentro un altro gioco (`#incorporato` nell'indirizzo) la copia senza rete non viene salvata.
+Dentro un altro gioco (`#incorporato` nell'indirizzo) la copia senza rete non viene salvata. Protocollo, ponte, script di copia e pagina di prova per Top Pop Ville sono in `integrazione/`: `npm run start:all`, poi http://localhost:5220/integrazione/prova.
 
 ## Provarlo
 
