@@ -28,7 +28,9 @@ a:focus-visible { outline: 4px solid #d6286e; outline-offset: 2px; }
   #city { bottom: 50.3%; }
   #logo { inset: 10px 160px 60%; }
   #play { bottom: max(14px, 5%); }
-  #ask-reset { inset: calc(70px + env(safe-area-inset-top)) auto auto 12px; transform: none; }
-  #home:has(#lab[hidden]) #ask-reset { top: calc(12px + env(safe-area-inset-top)); }
-  #ask-reset:active { transform: translateY(2px); }
+  #home:has(#ask-reset:not([hidden])) #play { bottom: 74px; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  #home:has(#ask-reset:not([hidden])) #play { bottom: 60px; width: 180px; min-height: 46px; margin-left: -90px; font-size: 20px; }
+  #ask-reset { bottom: 6px; height: 44px; padding: 0 10px; font-size: 13px; }
 }
