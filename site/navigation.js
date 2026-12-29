@@ -1,9 +1,9 @@
 /**
  * Moves between the screens. `show(name)` makes one visible; `screens` holds home, play and levels, filled in later.
- * The list of the levels remembers where it was opened from: the way back leads to the waiting attempt or to the home.
+ * The way back from the list of the levels leads to the attempt it was opened from, if still under way, or to the home.
  */
 export function createNavigation({ show, screens }) {
-  let isAttemptWaiting = false;
+  let isFromGame = false;
 
   const openHome = () => {
     show('home');
@@ -17,7 +17,7 @@ export function createNavigation({ show, screens }) {
 
   return {
     openFromHome() {
-      isAttemptWaiting = false;
+      isFromGame = false;
       openLevels();
     },
     openFromGame(name) {
@@ -26,7 +26,7 @@ export function createNavigation({ show, screens }) {
         openHome();
         return;
       }
-      isAttemptWaiting = true;
+      isFromGame = true;
       openLevels();
     },
     startLevel(index) {
@@ -34,7 +34,7 @@ export function createNavigation({ show, screens }) {
       screens.play.start(index);
     },
     leaveLevels() {
-      if (!isAttemptWaiting) {
+      if (!isFromGame || !screens.play.isUnderway) {
         openHome();
         return;
       }
