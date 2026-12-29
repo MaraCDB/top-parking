@@ -1,3 +1,4 @@
+import { connectBackButton } from './back-button.js';
 import { createControls } from './controls.js';
 import { openStorage, readMode, saveForOffline, setUpFullScreen, startFrame } from './device.js';
 import { listCatalog, startEmbedded } from './embed.js';
@@ -14,7 +15,7 @@ import { createSounds } from './sounds.js';
 
 const REDUCED_MOTION = matchMedia('(prefers-reduced-motion: reduce)');
 
-function buildGame({ mode, store, isSoundOn, isMotionReduced, onExit }) {
+function buildGame({ mode, store, isSoundOn, isMotionReduced, onExit, onMove = () => {} }) {
   const hintFinder = createHintFinder({
     createWorker: () => new Worker(new URL('./hint-worker.js', import.meta.url), { type: 'module' }),
     findHint,
@@ -25,11 +26,14 @@ function buildGame({ mode, store, isSoundOn, isMotionReduced, onExit }) {
   const mains = Object.fromEntries(['home', 'game', 'levels', 'album'].map((name) => [name, document.querySelector(`#${name}`)]));
   const screens = {};
   const navigation = createNavigation({
-    show: (shown) => Object.entries(mains).forEach(([name, main]) => { main.hidden = name !== shown; }),
+    show(shown) {
+      Object.entries(mains).forEach(([name, main]) => { main.hidden = name !== shown; });
+      onMove();
+    },
     screens,
   });
 
-  screens.home = createHomeScreen({ root: mains.home, store, mode, onPlay: navigation.openLevels, onExit });
+  screens.home = createHomeScreen({ root: mains.home, store, mode, onPlay: navigation.openLevels, onExit, onBox: onMove });
   screens.levels = createLevelsScreen({ root: mains.levels, store, onChoose: navigation.startLevel, onHome: navigation.openHome, onAlbum: navigation.openAlbumFromLevels });
   screens.play = createPlayScreen({ root: mains.game, store, hintFinder, isMotionReduced, onEvent: createSoundEvents({ sounds }), onOpen: navigation.openFromGame });
   screens.album = createAlbumScreen({ root: mains.album, store, onFence: (fence) => store.set({ ...store.get(), fence }), onBack: navigation.closeAlbum });
@@ -47,7 +51,8 @@ function createKeyPress({ navigation, sounds }) {
 
 function startOwnGame(mode) {
   const store = createStore({ storage: openStorage() });
-  const game = buildGame({ mode, store, isSoundOn: store.get().sound, isMotionReduced: () => REDUCED_MOTION.matches });
+  const game = buildGame({ mode, store, isSoundOn: store.get().sound, isMotionReduced: () => REDUCED_MOTION.matches, onMove: () => followScreens() });
+  const followScreens = connectBackButton({ history, listen: (type, listener) => window.addEventListener(type, listener), navigation: game.navigation });
   setUpSoundSwitch({ buttons: soundButtons, store, sounds: game.sounds });
   window.isLevelUnderway = () => game.navigation.isLevelUnderway;
   if (mode !== 'console') return;

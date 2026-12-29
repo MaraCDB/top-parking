@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import { createResetBox } from '../site/screens/reset-box.js';
 
 function setUp() {
-  const page = { focused: null, resets: 0 };
+  const page = { focused: null, resets: 0, toggles: [] };
   const createElement = (hidden = false) => Object.assign(new EventTarget(), { hidden, inert: false, focus() { page.focused = this; } });
   const [play, ask, layer, keep, confirm] = [createElement(), createElement(true), createElement(true), createElement(), createElement()];
   const elements = { '#ask-reset': ask, '#reset': layer, '#keep-game': keep, '#confirm-reset': confirm };
   const root = { children: [play, ask, layer], querySelector: (selector) => elements[selector] };
-  const box = createResetBox({ root, onReset() { page.resets += 1; } });
+  const box = createResetBox({ root, onReset() { page.resets += 1; }, onToggle() { page.toggles.push(!layer.hidden); } });
   const click = (element) => element.dispatchEvent(new Event('click'));
   const press = (key, target) => {
     const event = Object.assign(new Event('keydown', { cancelable: true }), { key });
@@ -55,6 +55,7 @@ test('yes starts again once and frees the screen', () => {
   click(ask);
   click(confirm);
   assert.equal(page.resets, 1);
+  assert.deepEqual(page.toggles, [true, false]);
   assert.equal(box.isOpen, false);
   assert.equal(play.inert, false);
 });

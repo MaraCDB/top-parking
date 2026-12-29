@@ -16,8 +16,8 @@ function fitScene(scene, button) {
   });
 }
 
-/** The first screen, inside `root`: city, car park, link to the Lab, start again; `onPlay` is called by "Gioca". Inside another game there is "Torna in città", which calls `onExit`, and no start again. */
-export function createHomeScreen({ root, store, mode, onPlay, onExit }) {
+/** The first screen, inside `root`: city, car park, link to the Lab, start again; `onPlay` is called by "Gioca". Inside another game there is "Torna in città", which calls `onExit`, and no start again. `onBox` is called every time the box that asks before starting again opens or closes. */
+export function createHomeScreen({ root, store, mode, onPlay, onExit, onBox }) {
   const scene = root.querySelector('#scene');
   const playButton = root.querySelector('#play');
   new ResizeObserver(() => fitScene(scene, playButton)).observe(scene);
@@ -33,12 +33,14 @@ export function createHomeScreen({ root, store, mode, onPlay, onExit }) {
       store.set(resetState(store.get()));
       focus();
     },
+    onToggle: onBox,
   });
   resetBox.setOffered(mode !== 'embedded');
 
   return {
     /** Puts the keyboard on "Gioca". */
     focus,
+    get isBoxOpen() { return resetBox.isOpen; },
     /** Closes the box that asks before starting again; returns false when it was not open. */
     closeBox() {
       if (!resetBox.isOpen) return false;

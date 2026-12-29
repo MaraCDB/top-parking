@@ -15,7 +15,7 @@ function openHome(mode) {
   };
   const root = { children: Object.values(elements), querySelector: (selector) => elements[selector] };
   const store = createStore({ storage: null });
-  createHomeScreen({ root, store, mode, onPlay() {}, onExit() {} });
+  createHomeScreen({ root, store, mode, onPlay() {}, onExit() {}, onBox() {} });
   return { page, store, elements, click: (selector) => elements[selector].dispatchEvent(new Event('click')) };
 }
 

@@ -6,7 +6,7 @@ function setUp({ levelUnderway = null, isBoxOpen = false } = {}) {
   const calls = [];
   const note = (name) => (detail) => { calls.push(detail === undefined ? name : `${name} ${detail}`); };
   const screens = {
-    home: { focus: note('focus home'), closeBox: () => isBoxOpen },
+    home: { focus: note('focus home'), closeBox: () => isBoxOpen, isBoxOpen },
     levels: { render: note('list') },
     album: { open: note('album') },
     play: { start: note('start'), resume: note('resume'), stop: note('stop'), levelUnderway },
@@ -113,6 +113,37 @@ test('going back closes the album or goes home, and stops there', () => {
 
 test('going back on the home answers no to the open box', () => {
   assert.equal(setUp({ isBoxOpen: true }).navigation.goBack(), true);
+});
+
+test('the steps back lead from the album to the game, to the levels, to the home', () => {
+  const { navigation, takeCalls } = setUp({ levelUnderway: 4 });
+  assert.equal(navigation.depth, 0);
+  navigation.openLevels();
+  assert.equal(navigation.depth, 1);
+  navigation.startLevel(4);
+  assert.equal(navigation.depth, 2);
+  navigation.openFromGame('album');
+  assert.equal(navigation.depth, 3);
+  const steps = [['show game', 'resume'], ['stop', 'show levels', 'list'], ['show home', 'focus home']];
+  steps.forEach((calls, index) => {
+    takeCalls();
+    navigation.goToPrevious();
+    assert.deepEqual(takeCalls(), calls);
+    assert.equal(navigation.depth, 2 - index);
+  });
+  navigation.openLevels();
+  navigation.openAlbumFromLevels();
+  assert.equal(navigation.depth, 2);
+  assert.equal(setUp({ isBoxOpen: true }).navigation.depth, 1);
+});
+
+test('a level left by going to the previous screen can be resumed', () => {
+  const { navigation, takeCalls } = setUp({ levelUnderway: 4 });
+  navigation.startLevel(4);
+  navigation.goToPrevious();
+  takeCalls();
+  navigation.startLevel(4);
+  assert.deepEqual(takeCalls(), ['show game', 'resume']);
 });
 
 test('a level is under way in the game, in the album over it and in the list, until the home', () => {

@@ -54,6 +54,12 @@ export function createNavigation({ show: showScreen, screens }) {
   };
 
   return {
+    /** How many steps back there are before leaving the game: none from the home, unless its box is open. */
+    get depth() {
+      if (shown === 'home') return screens.home.isBoxOpen ? 1 : 0;
+      if (shown === 'levels') return 1;
+      return shown === 'album' && isAlbumOverGame ? 3 : 2;
+    },
     /** True when leaving the page would lose the moves of a level. */
     get isLevelUnderway() {
       const isAttemptOpen = shown === 'game' || (shown === 'album' && isAlbumOverGame);
@@ -74,6 +80,13 @@ export function createNavigation({ show: showScreen, screens }) {
       else if (shown === 'game') openFromGame('home');
       else openHome();
       return true;
+    },
+    /** Goes back by one step of `depth`: like `goBack`, but from the game to the list of the levels. */
+    goToPrevious() {
+      if (shown === 'home') screens.home.closeBox();
+      else if (shown === 'album') closeAlbum();
+      else if (shown === 'game') openFromGame('levels');
+      else openHome();
     },
     startLevel(index) {
       show('game');

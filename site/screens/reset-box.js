@@ -1,5 +1,5 @@
-/** The button that starts the whole game again, inside `root`, and the box that asks first; `onReset` is called only after a yes. */
-export function createResetBox({ root, onReset }) {
+/** The button that starts the whole game again, inside `root`, and the box that asks first; `onReset` is called only after a yes, `onToggle` every time the box opens or closes. */
+export function createResetBox({ root, onReset, onToggle }) {
   const find = (selector) => root.querySelector(selector);
   const layer = find('#reset');
   const askButton = find('#ask-reset');
@@ -9,6 +9,7 @@ export function createResetBox({ root, onReset }) {
   const setOpen = (isOpen) => {
     [...root.children].forEach((element) => { element.inert = isOpen && element !== layer; });
     layer.hidden = !isOpen;
+    onToggle();
   };
 
   const close = () => {

@@ -1,7 +1,7 @@
-const CACHE = 'top-parking-5';
+const CACHE = 'top-parking-6';
 const FILES = [
   './', 'album.css', 'device.css', 'home.css', 'index.html', 'levels.css', 'manifest.webmanifest', 'style.css',
-  'attempt.js', 'awards.js', 'controls.js', 'device.js', 'embed.js', 'game-sounds.js', 'game.js', 'hint-finder.js', 'hint-worker.js', 'levels.js', 'navigation.js', 'rules.js', 'save.js', 'search.js', 'sounds.js',
+  'attempt.js', 'awards.js', 'back-button.js', 'controls.js', 'device.js', 'embed.js', 'game-sounds.js', 'game.js', 'hint-finder.js', 'hint-worker.js', 'levels.js', 'navigation.js', 'rules.js', 'save.js', 'search.js', 'sounds.js',
   'art/fences.js', 'art/ground.js', 'art/levels-scene.js', 'art/marks.js', 'art/play-scene.js', 'art/scene.js', 'art/scenery.js', 'art/stickers.js', 'art/vehicles.js',
   'font/LICENZA-bagel-fat-one.txt', 'font/LICENZA-lexend.txt', 'font/bagel-fat-one.woff2', 'font/lexend.woff2',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
