@@ -1,0 +1,19 @@
+{
+  "name": "Top Parking",
+  "short_name": "Top Parking",
+  "description": "Sposta i mezzi nel parcheggio della città, libera l’uscita e fai passare l’ambulanza.",
+  "lang": "it",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "background_color": "#bfe8f5",
+  "theme_color": "#FF6B6B",
+  "categories": ["games", "kids"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

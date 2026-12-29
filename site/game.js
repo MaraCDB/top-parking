@@ -1,5 +1,5 @@
 import { createControls } from './controls.js';
-import { openStorage, readMode, setUpFullScreen, startFrame } from './device.js';
+import { openStorage, readMode, saveForOffline, setUpFullScreen, startFrame } from './device.js';
 import { listCatalog, startEmbedded } from './embed.js';
 import { createSoundEvents, followPage, setUpSoundSwitch } from './game-sounds.js';
 import { createHintFinder } from './hint-finder.js';
@@ -89,6 +89,7 @@ const mode = readMode({ hash: location.hash, isTop: window === window.top });
 const soundButtons = document.querySelectorAll('.sound');
 setUpFullScreen({ button: document.querySelector('#fullscreen'), mode });
 document.querySelector('#lab').hidden = mode !== 'page';
+saveForOffline({ mode, protocol: location.protocol, serviceWorker: navigator.serviceWorker });
 if (mode === 'embedded') {
   document.body.inert = true;
   soundButtons.forEach((button) => { button.hidden = true; });

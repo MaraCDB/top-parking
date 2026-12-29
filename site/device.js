@@ -15,6 +15,14 @@ export function readMode({ hash, isTop }) {
   return hash === '#console' ? 'console' : 'page';
 }
 
+/**
+ * Registers the offline copy of the game, only from the page of its own: on a computer that page holds the frame, and its copy serves the screen too.
+ * A local file, a browser without service workers and a refusal are ignored.
+ */
+export const saveForOffline = ({ mode, protocol, serviceWorker }) => {
+  if (mode === 'page' && protocol.startsWith('http')) serviceWorker?.register('sw.js').catch(() => {});
+};
+
 /** The storage of the browser, or null when it is blocked. */
 export function openStorage() {
   try {
