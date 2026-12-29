@@ -7,10 +7,11 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="levels.css">
 </head>
 <body>
-<main id="home">
-<div id="city"></div>
+<main id="home" class="sky">
+<div id="city" class="city"></div>
 <div id="scene"></div>
 <h1 id="logo"><img src="images/logo.webp" alt="Top Parking" width="694" height="532"></h1>
 <div id="bar">
@@ -33,7 +34,9 @@
 <button type="button" id="open-album" hidden>Album</button>
 </footer>
 </main>
-<main id="levels" hidden>
+<main id="levels" class="sky" hidden>
+<div id="levels-city" class="city"></div>
+<div id="levels-scene"></div>
 <button type="button" class="tag" id="levels-back" aria-label="Indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button>
 <h1>Livelli</h1>
 <div id="level-grid"></div>

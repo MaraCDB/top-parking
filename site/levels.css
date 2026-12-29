@@ -1,0 +1,22 @@
+#levels { position: relative; display: grid; grid-template: auto minmax(0, calc(31dvh - 60px)) minmax(min-content, 1fr) / 46px minmax(0, 1fr) 46px; column-gap: 8px; min-height: 100dvh; padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(6.5dvh, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); overflow: hidden; background-position: 15% 1%, 84% 3%, 0 0; background-size: 11dvh auto, 9dvh auto, auto; }
+#levels-city { position: absolute; inset: 7dvh 0 auto; height: 12dvh; }
+#levels-scene { position: absolute; inset: 0; }
+#levels-scene svg { display: block; width: 100%; height: 100%; }
+#levels-back { position: relative; padding: 0; }
+#levels h1 { position: relative; align-self: center; margin: 0; text-align: center; font: 400 clamp(28px, 5vmin, 40px)/1.1 "Bagel Fat One"; }
+#level-grid { position: relative; grid-area: 3 / 1 / auto / -1; justify-self: center; display: grid; grid-template-columns: repeat(5, minmax(44px, 1fr)); grid-auto-rows: minmax(44px, 1fr); gap: 8px 12px; width: calc(100% - 12px); max-width: 520px; max-height: 640px; padding: 8px; }
+#level-grid button { position: relative; padding: 0 0 14px; font: 400 clamp(19px, 5.9vmin, 28px)/1 "Bagel Fat One"; }
+#level-grid button:focus-visible { outline: 4px solid #fff; outline-offset: 1px; }
+#level-grid button { position: relative; padding: 0; font: 400 22px/1 "Bagel Fat One"; }
+#level-grid .is-todo { background: #ffe14d; }
+.mark { position: absolute; right: -5px; bottom: -5px; width: 22px; height: 22px; fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.is-tick { stroke: #fff; }
+.is-tick circle { fill: #2f8f5b; }
+.is-padlock { right: 1px; bottom: 1px; width: 14px; height: 14px; stroke: #56607f; }
+.is-padlock rect { fill: #56607f; }
+
+@media (orientation: landscape) {
+  #levels { grid-template-rows: auto minmax(0, calc(48dvh - 60px)) minmax(min-content, 1fr); padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+  #levels-city { inset: 12dvh 0 auto; height: 14dvh; }
+  #level-grid { grid-template-columns: repeat(10, minmax(44px, 1fr)); width: calc(100% - 172px); min-width: min-content; max-width: 960px; max-height: 290px; }
+}

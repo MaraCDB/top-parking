@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { drawLevelsScene } from '../site/art/levels-scene.js';
 import { drawScene } from '../site/art/scene.js';
+import { roundTree } from '../site/art/scenery.js';
 import { LEVELS } from '../site/levels.js';
 import { createState } from '../site/save.js';
 import { levelsHtml } from '../site/screens/levels.js';
@@ -32,4 +34,15 @@ test('the home scene has one car park in portrait and two in landscape', () => {
     assert.equal(countLots(scene), lots);
     assert.doesNotMatch(scene, /undefined|NaN/);
   });
+});
+
+test('the scene of the level list keeps the road and the plants only where there is room', () => {
+  const lot = { left: 20, right: 460, top: 330, bottom: 780, columns: 5, rows: 6 };
+  const roomy = drawLevelsScene({ width: 480, height: 860, horizon: 180, lot });
+  const tight = drawLevelsScene({ width: 480, height: 800, horizon: 280, lot });
+  const count = (scene, drawing) => scene.split(drawing).length - 1;
+  const roadStripes = 'stroke-dasharray="24 24"';
+  assert.deepEqual([roomy, tight].map((scene) => count(scene, roadStripes)), [1, 0]);
+  assert.deepEqual([roomy, tight].map((scene) => count(scene, roundTree)), [1, 0]);
+  [roomy, tight].forEach((scene) => assert.doesNotMatch(scene, /undefined|NaN/));
 });

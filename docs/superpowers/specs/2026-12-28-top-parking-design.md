@@ -119,7 +119,7 @@ Nomi, frasi dei fumetti e disegni sono quelli di `mockup/art.js`, già approvati
 ### Passaggio da un livello all'altro **[proposta]**
 
 - Finire un livello apre il successivo. Quelli già aperti si rigiocano quando si vuole.
-- "Gioca" apre il primo livello non finito; se sono tutti finiti, apre la schermata Livelli.
+- "Gioca" apre sempre la schermata Livelli. Il primo livello non finito è giallo; si sceglie lì. Indietro torna da dove si è venuti: alla home o alla partita. (Deciso da Mara il 2026-12-29.)
 - La schermata Livelli mostra 30 caselle numerate: finito (spunta), da fare, chiuso (lucchetto). Nessuna stella e nessun numero di mosse.
 - A livello finito compare "Avanti". Dopo il 30 la frase è "Hai sistemato tutti i parcheggi!" e il pulsante porta alla schermata Livelli.
 - Un livello lasciato a metà ricomincia da capo se si va alla home, si sceglie un livello o si chiude il gioco. Aprire l’album o la schermata Livelli e tornare indietro non fa perdere niente.
@@ -127,8 +127,8 @@ Nomi, frasi dei fumetti e disegni sono quelli di `mockup/art.js`, già approvati
 ## 6. Schermate
 
 - **Home**, approvata: logo sopra il pezzo di città con il cielo, piazzale visto dall'alto, "Gioca" e, in alto, "Torna al Lab" e schermo intero. In verticale un parcheggio, in orizzontale due ai lati di "Gioca". Le auto parcheggiate sono solo decorazione.
-- **Gioco**: frase in alto, griglia, e in basso Annulla, Aiuto, Ricomincia, Livelli e Album. Una casetta porta alla home. Quando si prende un mezzo compare il suo fumetto. Se una meta è coperta da un altro mezzo, un segno la ricorda. Dopo gli obiettivi del livello resta la frase del mockup: "I mezzi lunghi scorrono, i piccoli vanno dappertutto."
-- **Livelli**: vedi sopra. È l'unica schermata senza mockup, quindi Mara la prova appena esiste.
+- **Gioco**: frase in alto, griglia, e in basso Annulla, Aiuto, Ricomincia, Livelli e Album. Una casetta porta alla home. Quando si prende un mezzo compare il suo fumetto. Se una meta è coperta da un altro mezzo, un segno la ricorda. Dopo gli obiettivi del livello resta la frase del mockup: "I mezzi lunghi scorrono, i piccoli vanno dappertutto." La plancia non tocca mai i bordi dello schermo: fra il recinto e il lato restano circa 16 px a 320 px di larghezza, almeno 24 px a 375 e almeno l'8% per lato sugli schermi verticali più larghi. In orizzontale resta un margine anche sopra e sotto. La plancia con il recinto è larga al massimo circa 560 px. (Deciso da Mara il 2026-12-29.)
+- **Livelli**: vedi sopra. È l'unica schermata senza mockup, quindi Mara la prova appena esiste. Ha lo stesso mondo della home: cielo, città, siepe e strada, e sotto un grande parcheggio dove ogni livello è un posto numerato, con prato, alberi e fiori intorno. (Deciso da Mara il 2026-12-29.)
 - **Album**: 4 pagine da 6 figurine, quanto manca a ognuna, e il recinto della pagina.
 - **Suono**: un altoparlante nella home e nel gioco.
 
