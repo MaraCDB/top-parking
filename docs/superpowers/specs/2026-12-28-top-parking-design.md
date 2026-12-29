@@ -140,11 +140,11 @@ Nomi, frasi dei fumetti e disegni sono quelli di `mockup/art.js`, già approvati
 
 ## 6. Schermate
 
-- **Home**, approvata: logo sopra il pezzo di città con il cielo, piazzale visto dall'alto, "Gioca" e, in alto, "Torna al Lab" e schermo intero. In verticale un parcheggio, in orizzontale due ai lati di "Gioca". Le auto parcheggiate sono solo decorazione.
+- **Home**, approvata: logo sopra il pezzo di città con il cielo, piazzale visto dall'alto, "Gioca" e, in alto, "Torna al Lab" e schermo intero. In verticale un parcheggio, in orizzontale due ai lati di "Gioca". Le auto parcheggiate sono solo decorazione. Quando almeno un livello è finito c'è anche "Ricomincia da capo", nascosto se il gioco è dentro un altro gioco. Apre il riquadro "Vuoi davvero ricominciare?" con "Perdi i livelli finiti, le figurine e i recinti. Non si può tornare indietro!", "No, continuo" (il principale, già scelto; vale anche Esc) e "Sì, da capo". Dopo il sì la home torna come alla prima visita. (Aggiunto il 2026-12-29.)
 - **Gioco**: frase in alto, griglia, e in basso Annulla, Aiuto, Ricomincia, Livelli e Album. Una casetta porta alla home. Quando si prende un mezzo compare il suo fumetto. Se una meta è coperta da un altro mezzo, un segno la ricorda. La frase sta in un riquadro bianco come i pulsanti. Dopo gli obiettivi, nei livelli da 1 a 15 resta quella del mockup: "I mezzi lunghi scorrono, i piccoli vanno dappertutto." Dal 16 non c'è più **[proposta]**. Il primo livello con due uscite comincia con "Ora le uscite sono due: ambulanza al blu, pompieri al rosso." seguito solo dagli altri obiettivi e, quando le uscite sono due, frase, Aiuto e fumetti dicono quale. La plancia non tocca mai i bordi dello schermo: fra il recinto e il lato restano circa 16 px a 320 px di larghezza, almeno 24 px a 375 e almeno l'8% per lato sugli schermi verticali più larghi. In orizzontale resta un margine anche sopra e sotto. La plancia con il recinto è larga al massimo circa 560 px. (Deciso da Mara il 2026-12-29.)
 - **Sfondo del gioco**: lo stesso mondo della home e dei Livelli. In alto cielo e città, poi la siepe e la via, dove arrivano le strade delle uscite; intorno al parcheggio un prato con pochi alberi, cespugli e fiori, fermi e sempre lontani da mezzi, frase e pulsanti. Con il telefono in orizzontale l'altezza basta per la via e un filo di siepe: cielo e città non si vedono. (Sfondo deciso da Mara il 2026-12-29.)
 - **Livelli**: vedi sopra. È l'unica schermata senza mockup, quindi Mara la prova appena esiste. Ha lo stesso mondo della home: cielo, città, siepe e strada, e sotto un grande parcheggio dove ogni livello è un posto numerato, con prato, alberi e fiori intorno. (Deciso da Mara il 2026-12-29.)
-- **Album**: 4 pagine da 6 figurine, quanto manca a ognuna, e il recinto della pagina.
+- **Album**: 4 pagine da 6 figurine, quanto manca a ognuna, e il recinto della pagina. Si apre dal gioco e dalla schermata Livelli, che ha il suo pulsante "Album"; tornando indietro si ritrova la schermata da cui si è partiti, con il livello lasciato a metà. (Aggiunto il 2026-12-29.)
 - **Suono**: un altoparlante nella home e nel gioco.
 
 I mezzi sono piatti, visti dall'alto; solo il recinto è in rilievo. Aspetto, colori e proporzioni sono quelli del mockup. Il pulsante "Prova: tutte vinte" e i vecchi esempi scartati non passano nel gioco.
@@ -195,6 +195,7 @@ Come in Top Sports: effetti brevi e buffi creati dal codice, niente musica. Uno 
 - Chiave `top-parking-v1`; la cornice sta a parte, in `top-parking.frame`.
 - Contenuto: livelli finiti, con "senza Aiuto" e "minimo" per ognuno; conteggi per mezzo; mosse totali e record; usi di Annulla, Aiuto e Ricomincia; codici delle figurine vinte, già annunciate; recinto scelto; suono.
 - Si salva a ogni cambiamento. I campi si aggiungono, non si rinominano e non si tolgono.
+- "Ricomincia da capo" cancella livelli finiti, conteggi, figurine, recinti e il livello lasciato a metà. Resta solo la scelta del suono; la cornice sta a parte e non cambia.
 - Un salvataggio rovinato si ripara campo per campo. Codici sconosciuti si ignorano, un recinto non vinto torna siepe. Se il browser non permette di salvare, si gioca lo stesso.
 
 ## 10. Dentro un altro gioco

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { collectNew, recordWin } from '../site/awards.js';
 import { LEVELS } from '../site/levels.js';
-import { SAVE_KEY, createState, createStore, isLevelOpen, nextLevel, repairState } from '../site/save.js';
+import { SAVE_KEY, createState, createStore, hasProgress, isLevelOpen, nextLevel, repairState, resetState } from '../site/save.js';
 
 const finish = (state, level) => recordWin(state, { level, moves: level.best, usedHint: false });
 const openLevels = (state) => LEVELS.map((_, index) => index).filter((index) => isLevelOpen(state, index));
@@ -116,4 +116,18 @@ test('a save from the old order keeps what was finished and opens the first leve
     assert.equal(nextLevel(state), next);
     assert.ok(isLevelOpen(state, next));
   }
+});
+
+test('starting again erases everything but the sound', () => {
+  assert.deepEqual(resetState(fullState), { ...createState(), sound: false });
+  assert.deepEqual(resetState({ ...fullState, sound: true }), createState());
+  const storage = createStorage(JSON.stringify(fullState));
+  const store = createStore({ storage });
+  store.set(resetState(store.get()));
+  assert.deepEqual(createStore({ storage }).get(), { ...createState(), sound: false });
+});
+
+test('there is progress to lose from the first finished level', () => {
+  assert.equal(hasProgress({ ...createState(), moves: 12, undos: 2 }), false);
+  assert.equal(hasProgress(finish(createState(), LEVELS[0])), true);
 });

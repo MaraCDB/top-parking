@@ -1,4 +1,6 @@
 import { LANDSCAPE_HEIGHT, PORTRAIT_HEIGHT, drawScene } from '../art/scene.js';
+import { hasProgress, resetState } from '../save.js';
+import { createResetBox } from './reset-box.js';
 
 const WIDE_RATIO = 1.8;
 
@@ -25,15 +27,30 @@ function setUpFullscreen(button) {
   update();
 }
 
-/** The first screen, inside `root`: city, car park, link to the Lab, full screen; `onPlay` is called by "Gioca". */
-export function createHomeScreen({ root, onPlay }) {
+/** The first screen, inside `root`: city, car park, link to the Lab, full screen, start again (not inside another game); `onPlay` is called by "Gioca". */
+export function createHomeScreen({ root, store, mode, onPlay }) {
   const scene = root.querySelector('#scene');
   const playButton = root.querySelector('#play');
   new ResizeObserver(() => fitScene(scene, playButton)).observe(scene);
   setUpFullscreen(root.querySelector('#fullscreen'));
   playButton.addEventListener('click', () => onPlay());
+
+  const offerReset = () => resetBox.setOffered(mode !== 'embedded' && hasProgress(store.get()));
+  const focus = () => {
+    offerReset();
+    playButton.focus({ preventScroll: true });
+  };
+  const resetBox = createResetBox({
+    root,
+    onReset() {
+      store.set(resetState(store.get()));
+      focus();
+    },
+  });
+  offerReset();
+
   return {
     /** Puts the keyboard on "Gioca". */
-    focus: () => playButton.focus({ preventScroll: true }),
+    focus,
   };
 }

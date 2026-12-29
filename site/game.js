@@ -1,3 +1,4 @@
+import { readMode } from './device.js';
 import { createHintFinder } from './hint-finder.js';
 import { createNavigation } from './navigation.js';
 import { createStore } from './save.js';
@@ -15,6 +16,7 @@ function openStorage() {
   }
 }
 
+const mode = readMode({ hash: location.hash, isTop: window === window.top });
 const store = createStore({ storage: openStorage() });
 const hintFinder = createHintFinder({
   createWorker: () => new Worker(new URL('./hint-worker.js', import.meta.url), { type: 'module' }),
@@ -28,7 +30,7 @@ const navigation = createNavigation({
   screens,
 });
 
-screens.home = createHomeScreen({ root: mains.home, onPlay: navigation.openLevels });
+screens.home = createHomeScreen({ root: mains.home, store, mode, onPlay: navigation.openLevels });
 screens.levels = createLevelsScreen({ root: mains.levels, store, onChoose: navigation.startLevel, onHome: navigation.openHome, onAlbum: navigation.openAlbumFromLevels });
 screens.play = createPlayScreen({ root: mains.game, store, hintFinder, onEvent: () => {}, onOpen: navigation.openFromGame });
 screens.album = createAlbumScreen({ root: mains.album, store, onFence: (fence) => store.set({ ...store.get(), fence }), onBack: navigation.closeAlbum });

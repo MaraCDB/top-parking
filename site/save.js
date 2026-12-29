@@ -16,6 +16,12 @@ export const createState = () => ({
   levels: {}, rides: {}, moves: 0, longest: 0, undos: 0, hints: 0, restarts: 0, won: [], fence: 'hedge', sound: true,
 });
 
+/** Tells whether there is progress to lose: at least one level finished. */
+export const hasProgress = ({ levels }) => Object.keys(levels).length > 0;
+
+/** State of a new game, with the sound as the player left it. */
+export const resetState = ({ sound }) => ({ ...createState(), sound });
+
 function repairLevels(value) {
   const saved = asRecord(value);
   const finished = LEVELS.filter(({ id }) => Object.hasOwn(saved, id));

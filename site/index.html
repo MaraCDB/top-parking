@@ -20,6 +20,17 @@
 <button type="button" class="tag" id="fullscreen" aria-label="Schermo intero" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
 </div>
 <button type="button" id="play">Gioca</button>
+<button type="button" class="tag" id="ask-reset" hidden>Ricomincia da capo</button>
+<div id="reset" hidden>
+<section role="dialog" aria-modal="true" aria-labelledby="reset-title" aria-describedby="reset-text">
+<h2 id="reset-title">Vuoi davvero ricominciare?</h2>
+<p id="reset-text">Perdi i livelli finiti, le figurine e i recinti. Non si può tornare indietro!</p>
+<div class="choices">
+<button type="button" id="keep-game">No, continuo</button>
+<button type="button" id="confirm-reset">Sì, da capo</button>
+</div>
+</section>
+</div>
 </main>
 <main id="game" class="sky" hidden>
 <div id="play-city" class="city"></div>
