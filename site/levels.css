@@ -8,12 +8,20 @@
 #level-grid button { position: relative; padding: 0 0 14px; font: 400 clamp(19px, 5.9vmin, 28px)/1 "Bagel Fat One"; }
 #level-grid button:focus-visible { outline: 4px solid #fff; outline-offset: 1px; }
 #level-grid button { position: relative; padding: 0; font: 400 22px/1 "Bagel Fat One"; }
+#level-grid button { background: var(--tile); }
+#level-grid [aria-disabled="true"] { background: linear-gradient(#ffffff8c, #ffffff8c), var(--tile); color: #465070; }
 #level-grid .is-todo { background: #ffe14d; }
+.group-1 { --tile: #ffb27d; }
+.group-2 { --tile: #ff9fc0; }
+.group-3 { --tile: #8fd9a8; }
+.group-4 { --tile: #8ecbff; }
+.group-5 { --tile: #c39bf0; }
+.group-6 { --tile: #ff8a8a; }
 .mark { position: absolute; right: -5px; bottom: -5px; width: 22px; height: 22px; fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .is-tick { stroke: #fff; }
 .is-tick circle { fill: #2f8f5b; }
-.is-padlock { right: 1px; bottom: 1px; width: 14px; height: 14px; stroke: #56607f; }
-.is-padlock rect { fill: #56607f; }
+.is-padlock { right: 1px; bottom: 1px; width: 14px; height: 14px; stroke: #465070; }
+.is-padlock rect { fill: #465070; }
 
 @media (orientation: landscape) {
   #levels { grid-template-rows: auto minmax(0, calc(48dvh - 60px)) minmax(min-content, 1fr); padding-bottom: max(10px, env(safe-area-inset-bottom)); }

@@ -121,7 +121,7 @@ Nomi, frasi dei fumetti e disegni sono quelli di `mockup/art.js`, già approvati
 
 - Finire un livello apre il successivo. Quelli già aperti si rigiocano quando si vuole.
 - "Gioca" apre sempre la schermata Livelli. Il primo livello non finito è giallo; si sceglie lì. Indietro torna da dove si è venuti: alla home o alla partita. (Deciso da Mara il 2026-12-29.)
-- La schermata Livelli mostra 30 caselle numerate: finito (spunta), da fare, chiuso (lucchetto). Nessuna stella e nessun numero di mosse.
+- La schermata Livelli mostra 30 caselle numerate: finito (spunta), da fare, chiuso (lucchetto). Ogni gruppo di cinque ha il suo colore, più chiaro nei livelli chiusi; il giallo resta al prossimo da giocare. Nessuna stella e nessun numero di mosse.
 - A livello finito il cartello del risultato viene avanti da solo, al centro sopra la plancia scurita, con la frase, le eventuali figurine nuove, "Avanti" e "Ricomincia". Compare circa 1,1 secondi dopo l’ultima mossa, così si vede partire l’ambulanza, o subito con "riduci movimento". Finché c’è, la plancia e i pulsanti dietro non rispondono. (Deciso da Mara il 2026-12-29.) Dopo il 30 la frase è "Hai sistemato tutti i parcheggi!" e il pulsante porta alla schermata Livelli.
 - Un livello lasciato a metà ricomincia da capo se si va alla home, si sceglie un livello o si chiude il gioco. Aprire l’album o la schermata Livelli e tornare indietro non fa perdere niente.
 

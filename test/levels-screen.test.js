@@ -27,6 +27,12 @@ test('levels show three states', () => {
   assert.deepEqual(statusesAfter(30), Array(30).fill('finito'));
 });
 
+test('levels change colour every five and only the next one is yellow', () => {
+  const classes = [...levelsHtml(stateAfter(7)).matchAll(/ class="(group[^"]*)"/g)].map(([, names]) => names);
+  const groups = Array.from({ length: 6 }, (_, group) => Array(5).fill(`group-${group + 1}`)).flat();
+  assert.deepEqual(classes, groups.with(7, 'group-2 is-todo'));
+});
+
 test('the home scene has one car park in portrait and two in landscape', () => {
   const countLots = (scene) => scene.split('stroke="#e6f2c9" stroke-width="7"').length - 1;
   [[false, 1], [true, 2]].forEach(([isLandscape, lots]) => {
