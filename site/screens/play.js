@@ -53,9 +53,9 @@ const preventFling = (event) => event.preventDefault();
 
 /**
  * The game board with its buttons, inside `root`.
- * `onEvent(name, detail)` tells what happens (pick, home, barrier, leave, win, sticker), with the `kind` of the vehicle, for `barrier` the one that can now leave; `onOpen(name, page)` asks for another screen, the album at a given page.
+ * `onEvent(name, detail)` tells what happens (pick, home, barrier, leave, win, sticker), with the `kind` of the vehicle, for `barrier` the one that can now leave; `onOpen(name, page)` asks for another screen, the album at a given page. `isMotionReduced` tells whether to skip the wait for the last vehicle.
  */
-export function createPlayScreen({ root, store, hintFinder, onEvent, onOpen }) {
+export function createPlayScreen({ root, store, hintFinder, isMotionReduced, onEvent, onOpen }) {
   const find = (selector) => root.querySelector(selector);
   const board = find('#board');
   const message = find('#message');
@@ -95,7 +95,7 @@ export function createPlayScreen({ root, store, hintFinder, onEvent, onOpen }) {
       behindResult.inert = false;
       resultLayer.hidden = true;
     },
-    isMotionReduced: () => matchMedia('(prefers-reduced-motion: reduce)').matches,
+    isMotionReduced,
   });
 
   const showAsking = (isOn) => {
@@ -323,6 +323,16 @@ export function createPlayScreen({ root, store, hintFinder, onEvent, onOpen }) {
   find('#open-album').addEventListener('click', () => onOpen('album'));
   prize.addEventListener('click', () => onOpen('album', Number(prize.dataset.page)));
 
+  const freeze = () => {
+    announcer.pause();
+    if (pointer.isHolding) {
+      pointer.cancel();
+      letGo();
+    }
+    cancelHint();
+    hideBubble();
+  };
+
   return {
     /** Opens a level from its beginning. */
     start,
@@ -337,14 +347,19 @@ export function createPlayScreen({ root, store, hintFinder, onEvent, onOpen }) {
     },
     /** Lets go of the held vehicle, without moving it, and forgets the hint being searched and the result card. */
     stop() {
-      announcer.pause();
       card.close();
-      if (pointer.isHolding) {
-        pointer.cancel();
-        letGo();
-      }
-      cancelHint();
-      hideBubble();
+      freeze();
+    },
+    /** Stops the waits of the screen without leaving it; a held vehicle goes back to where it was taken. */
+    pause() {
+      card.pause();
+      if (heldId) showPiece(pieceOf(heldId));
+      freeze();
+    },
+    /** Goes on after `pause`. */
+    unpause() {
+      announcer.resume();
+      card.resume();
     },
   };
 }

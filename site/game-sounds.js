@@ -23,10 +23,19 @@ export function createSoundEvents({ sounds, now = () => performance.now() / 1000
   };
 }
 
-/** Opens the audio at every touch or key of `page` (a document) and stops it while the page is hidden. */
+/**
+ * Opens the audio at every touch or key of `page` (a document) and stops it while the page is hidden.
+ * The function it gives stops the audio for another reason too, when called with true, until it is called with false.
+ */
 export function followPage({ page, sounds }) {
+  let isHeld = false;
+  const update = () => sounds.pause(isHeld || page.hidden);
   UNLOCKING.forEach((name) => page.addEventListener(name, () => sounds.unlock(), true));
-  page.addEventListener('visibilitychange', () => sounds.pause(page.hidden));
+  page.addEventListener('visibilitychange', update);
+  return (on) => {
+    isHeld = on;
+    update();
+  };
 }
 
 /** Makes every one of `buttons` turn the sound on and off, save the choice and show it. */

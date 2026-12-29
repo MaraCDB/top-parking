@@ -16,12 +16,15 @@ function fitScene(scene, button) {
   });
 }
 
-/** The first screen, inside `root`: city, car park, link to the Lab, start again (not inside another game); `onPlay` is called by "Gioca". */
-export function createHomeScreen({ root, store, mode, onPlay }) {
+/** The first screen, inside `root`: city, car park, link to the Lab, start again; `onPlay` is called by "Gioca". Inside another game there is "Torna in città", which calls `onExit`, and no start again. */
+export function createHomeScreen({ root, store, mode, onPlay, onExit }) {
   const scene = root.querySelector('#scene');
   const playButton = root.querySelector('#play');
   new ResizeObserver(() => fitScene(scene, playButton)).observe(scene);
   playButton.addEventListener('click', () => onPlay());
+  const leaveButton = root.querySelector('#leave');
+  leaveButton.hidden = mode !== 'embedded';
+  leaveButton.addEventListener('click', () => onExit());
 
   const offerReset = () => resetBox.setOffered(mode !== 'embedded' && hasProgress(store.get()));
   const focus = () => {

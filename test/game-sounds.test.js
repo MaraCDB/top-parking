@@ -97,3 +97,15 @@ test('a game saved without sound stays silent until the button is pressed', () =
   buttons[1].dispatchEvent(new Event('click'));
   assert.equal(opened.length, 1);
 });
+
+test('a held page stays silent when it is hidden and shown again', () => {
+  const page = Object.assign(new EventTarget(), { hidden: false });
+  const calls = [];
+  const hold = followPage({ page, sounds: { unlock() {}, pause: (on) => calls.push(on) } });
+  hold(true);
+  page.dispatchEvent(new Event('visibilitychange'));
+  hold(false);
+  page.hidden = true;
+  hold(false);
+  assert.deepEqual(calls, [true, true, false, true]);
+});

@@ -57,3 +57,20 @@ test('the card closes once and can come back for the next level', (t) => {
   wait(RESULT_DELAY);
   assert.deepEqual(calls, ['show', 'hide', 'show']);
 });
+
+test('a pause stops the wait and only a card about to appear waits again', (t) => {
+  const { card, calls, wait } = setUp(t);
+  card.openAfterMove();
+  wait(RESULT_DELAY / 2);
+  card.pause();
+  wait(RESULT_DELAY * 2);
+  assert.deepEqual(calls, []);
+  card.resume();
+  wait(RESULT_DELAY);
+  assert.deepEqual(calls, ['show']);
+  card.close();
+  card.pause();
+  card.resume();
+  wait(RESULT_DELAY * 2);
+  assert.deepEqual(calls, ['show', 'hide']);
+});

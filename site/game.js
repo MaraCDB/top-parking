@@ -1,9 +1,10 @@
 import { createControls } from './controls.js';
 import { openStorage, readMode, setUpFullScreen, startFrame } from './device.js';
+import { listCatalog, startEmbedded } from './embed.js';
 import { createSoundEvents, followPage, setUpSoundSwitch } from './game-sounds.js';
 import { createHintFinder } from './hint-finder.js';
 import { createNavigation } from './navigation.js';
-import { createStore } from './save.js';
+import { createStore, repairState } from './save.js';
 import { createAlbumScreen } from './screens/album.js';
 import { createHomeScreen } from './screens/home.js';
 import { createLevelsScreen } from './screens/levels.js';
@@ -11,17 +12,15 @@ import { createPlayScreen } from './screens/play.js';
 import { findHint } from './search.js';
 import { createSounds } from './sounds.js';
 
-function startGame(mode) {
-  const store = createStore({ storage: mode === 'embedded' ? null : openStorage() });
+const REDUCED_MOTION = matchMedia('(prefers-reduced-motion: reduce)');
+
+function buildGame({ mode, store, isSoundOn, isMotionReduced, onExit }) {
   const hintFinder = createHintFinder({
     createWorker: () => new Worker(new URL('./hint-worker.js', import.meta.url), { type: 'module' }),
     findHint,
   });
-  const sounds = createSounds({ createContext: () => new AudioContext(), isOn: store.get().sound });
-  const soundButtons = document.querySelectorAll('.sound');
-  followPage({ page: document, sounds });
-  setUpSoundSwitch({ buttons: soundButtons, store, sounds });
-  soundButtons.forEach((button) => { button.hidden = mode === 'embedded'; });
+  const sounds = createSounds({ createContext: () => new AudioContext(), isOn: isSoundOn });
+  const holdSounds = followPage({ page: document, sounds });
 
   const mains = Object.fromEntries(['home', 'game', 'levels', 'album'].map((name) => [name, document.querySelector(`#${name}`)]));
   const screens = {};
@@ -30,21 +29,75 @@ function startGame(mode) {
     screens,
   });
 
-  screens.home = createHomeScreen({ root: mains.home, store, mode, onPlay: navigation.openLevels });
+  screens.home = createHomeScreen({ root: mains.home, store, mode, onPlay: navigation.openLevels, onExit });
   screens.levels = createLevelsScreen({ root: mains.levels, store, onChoose: navigation.startLevel, onHome: navigation.openHome, onAlbum: navigation.openAlbumFromLevels });
-  screens.play = createPlayScreen({ root: mains.game, store, hintFinder, onEvent: createSoundEvents({ sounds }), onOpen: navigation.openFromGame });
+  screens.play = createPlayScreen({ root: mains.game, store, hintFinder, isMotionReduced, onEvent: createSoundEvents({ sounds }), onOpen: navigation.openFromGame });
   screens.album = createAlbumScreen({ root: mains.album, store, onFence: (fence) => store.set({ ...store.get(), fence }), onBack: navigation.closeAlbum });
 
-  document.querySelector('#lab').hidden = mode !== 'page';
-  if (mode !== 'console') return;
-  document.documentElement.classList.add('is-screen');
+  return { mains, screens, navigation, sounds, holdSounds };
+}
+
+function createKeyPress({ navigation, sounds }) {
   const controls = createControls({ root: document, goBack: navigation.goBack });
-  window.pressConsoleKey = (key) => {
+  return (key) => {
     sounds.unlock();
     controls.press(key);
   };
 }
 
+function startOwnGame(mode) {
+  const store = createStore({ storage: openStorage() });
+  const game = buildGame({ mode, store, isSoundOn: store.get().sound, isMotionReduced: () => REDUCED_MOTION.matches });
+  setUpSoundSwitch({ buttons: soundButtons, store, sounds: game.sounds });
+  if (mode !== 'console') return;
+  document.documentElement.classList.add('is-screen');
+  window.pressConsoleKey = createKeyPress(game);
+}
+
+function startGame({ state, sound, reducedMotion, onChange, onExit }) {
+  const store = createStore({ storage: null, onChange });
+  store.set(repairState(state));
+  document.documentElement.classList.toggle('is-motion-reduced', reducedMotion);
+  const game = buildGame({ mode: 'embedded', store, isSoundOn: sound, isMotionReduced: () => reducedMotion || REDUCED_MOTION.matches, onExit });
+  const { mains, screens, holdSounds } = game;
+  let focused = null;
+  let animations = [];
+  document.body.inert = false;
+
+  return {
+    getState: store.get,
+    press: createKeyPress(game),
+    pause(on) {
+      holdSounds(on);
+      if (on) {
+        focused = document.activeElement;
+        document.body.inert = true;
+        if (!mains.game.hidden) screens.play.pause();
+        animations = document.getAnimations();
+        animations.forEach((animation) => animation.pause());
+        return;
+      }
+      document.body.inert = false;
+      animations.forEach((animation) => animation.play());
+      focused?.focus({ preventScroll: true });
+      if (!mains.game.hidden) screens.play.unpause();
+    },
+  };
+}
+
 const mode = readMode({ hash: location.hash, isTop: window === window.top });
+const soundButtons = document.querySelectorAll('.sound');
 setUpFullScreen({ button: document.querySelector('#fullscreen'), mode });
-if (mode !== 'page' || !startFrame()) startGame(mode);
+document.querySelector('#lab').hidden = mode !== 'page';
+if (mode === 'embedded') {
+  document.body.inert = true;
+  soundButtons.forEach((button) => { button.hidden = true; });
+  startEmbedded({
+    host: window.parent,
+    origin: location.origin,
+    listen: (type, listener) => window.addEventListener(type, listener),
+    catalog: listCatalog(),
+    startGame,
+    timers: window,
+  });
+} else if (mode !== 'page' || !startFrame()) startOwnGame(mode);

@@ -83,3 +83,5 @@ footer { grid-area: footer; display: flex; flex-wrap: wrap; justify-content: cen
   .vehicle, .vehicle.is-leaving, .vehicle.is-small.is-held, .arm { transition: none; }
   #ghost .dash { animation: none; }
 }
+.is-motion-reduced :is(.vehicle, .vehicle.is-leaving, .vehicle.is-small.is-held, .arm) { transition: none; }
+.is-motion-reduced #ghost .dash { animation: none; }
