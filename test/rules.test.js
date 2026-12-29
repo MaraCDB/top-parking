@@ -59,7 +59,7 @@ test('vehicle table matches the design', () => {
   const table = Object.entries(VEHICLES).map(([kind, { length, hasGoal }]) => [kind, length, hasGoal]);
   assert.deepEqual(table, [
     ['ambulance', 2, false], ['bus', 3, true], ['fire', 3, true], ['gelato', 2, true],
-    ['bike', 1, true], ['scooter', 1, true], ['cow', 1, true], ['car', 2, false],
+    ['bike', 1, true], ['scooter', 1, true], ['cart', 1, true], ['cow', 1, true], ['car', 2, false],
     ['teacher', 2, false], ['taxi', 2, false], ['tub', 2, false], ['sofa', 2, false],
     ['dino', 2, false], ['hotdog', 3, false], ['banana', 3, false], ['penguin', 1, false],
   ]);

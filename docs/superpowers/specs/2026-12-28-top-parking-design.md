@@ -15,7 +15,7 @@ Riuscito vuol dire: un bambino di 7 anni capisce da solo che cosa fare, non rest
 ### Obiettivi
 
 - 30 livelli risolvibili, dal più facile al più difficile.
-- 16 mezzi, un album di 24 figurine e 4 recinti premio.
+- 17 mezzi, un album di 24 figurine e 4 recinti premio.
 - Si gioca con dito, mouse, tastiera e tasti della console disegnata.
 - Funziona sul telefono, sul computer e senza rete.
 - È pronto per essere aperto da un altro gioco dello stesso sito.
@@ -61,7 +61,7 @@ Riuscito vuol dire: un bambino di 7 anni capisce da solo che cosa fare, non rest
 - In un livello c'è al massimo un mezzo per tipo **[proposta]**. L'ambulanza c'è sempre.
 - Non esistono vicoli ciechi: ogni spostamento si può rifare al contrario, e l'uscita dell'ambulanza libera soltanto spazio.
 
-### I 16 mezzi
+### I 17 mezzi
 
 | Codice | Mezzo | Caselle | Meta |
 |---|---|---|---|
@@ -71,6 +71,7 @@ Riuscito vuol dire: un bambino di 7 anni capisce da solo che cosa fare, non rest
 | `gelato` | furgone dei gelati | 2 | ombrelloni |
 | `bike` | bicicletta | 1 | rastrelliera |
 | `scooter` | monopattino | 1 | il suo posto |
+| `cart` | carrello della spesa | 1 | posto dei carrelli |
 | `cow` | mucca | 1 | prato |
 | `car` | auto | 2 | nessuna |
 | `teacher` | auto della maestra, arcobaleno con una mela sul tetto | 2 | nessuna |
@@ -82,7 +83,7 @@ Riuscito vuol dire: un bambino di 7 anni capisce da solo che cosa fare, non rest
 | `banana` | banana | 3 | nessuna |
 | `penguin` | pinguino | 1 | nessuna |
 
-Nomi, frasi dei fumetti e disegni sono quelli di `mockup/art.js`, già approvati.
+Nomi, frasi dei fumetti e disegni sono quelli di `mockup/art.js`, già approvati. Il carrello non è nel mockup: disegno e cartello approvati da Mara il 2026-12-29.
 
 ### Conteggio delle mosse
 
@@ -108,9 +109,9 @@ Nomi, frasi dei fumetti e disegni sono quelli di `mockup/art.js`, già approvati
 | 22-30 | 10-11 | 7-8 |
 
 - Dentro ogni fascia, dopo un livello difficile ne viene uno più facile.
-- I livelli 1, 2, 3 e 4 del mockup diventano il 4, il 10, il 18 e il 28, senza modifiche.
-- Primo arrivo dei mezzi **[proposta]**: 1 ambulanza, taxi e auto; 2 bici; 4 vasca; 6 autobus; 8 hot dog; 11 divano; 13 monopattino; 14 mucca; 16 gelati; 18 maestra; 20 dinosauro; 22 pompieri; 24 pinguino; 26 banana. Un mezzo non compare mai prima del suo livello.
-- Giocando ogni livello una volta sola si vincono tutte le figurine delle pagine Mezzi e Incontri. Quindi, nei 30 livelli: autobus e bici almeno 10 volte; mucca, pompieri, gelati, vasca, divano, dinosauro e monopattino almeno 5 **[proposta]**.
+- I livelli 1, 2, 3 e 4 del mockup diventano il 4, il 10, il 18 e il 28, senza modifiche, tranne il carrello al posto della bici nel 10. Il carrello sostituisce la bici, con le stesse caselle, anche nei livelli 16, 21, 24 e 30.
+- Primo arrivo dei mezzi **[proposta]**: 1 ambulanza, taxi e auto; 2 bici; 4 vasca; 6 autobus; 8 hot dog; 10 carrello; 11 divano; 13 monopattino; 14 mucca; 16 gelati; 18 maestra; 20 dinosauro; 22 pompieri; 24 pinguino; 26 banana. Un mezzo non compare mai prima del suo livello.
+- Giocando ogni livello una volta sola si vincono tutte le figurine delle pagine Mezzi e Incontri. Quindi, nei 30 livelli: autobus e bici almeno 10 volte; mucca, pompieri, gelati, vasca, divano, dinosauro, monopattino e carrello almeno 5 **[proposta]**.
 - Ogni livello ha un codice fisso, che non si riusa, e una frase con i suoi obiettivi ("Ambulanza fuori, bici alla rastrelliera, autobus alla fermata.").
 - I 26 livelli nuovi si cercano con un programma, a partire dagli script del mockup, e si salvano nel progetto. Il gioco non ne crea al momento.
 - Un livello nuovo si accetta se all'inizio non è già risolto, se nessun mezzo con una meta parte già a posto e se tutti i mezzi, tranne al massimo uno, si muovono nella soluzione trovata **[proposta]**.
@@ -147,7 +148,7 @@ I mezzi sono piatti, visti dall'alto; solo il recinto è in rilievo. Aspetto, co
 Le 24 figurine, con titoli, testi e numeri, sono quelle di `mockup/awards.js`, approvate:
 
 - **Mezzi:** 20 ambulanze, 10 autobus, 10 bici, 5 mucche, 5 camion dei pompieri, 5 furgoni dei gelati.
-- **Incontri:** auto della maestra una volta, 5 vasche, 5 divani, 5 dinosauri, 5 monopattini, tutti i 16 mezzi.
+- **Incontri:** auto della maestra una volta, 5 vasche, 5 divani, 5 dinosauri, 5 monopattini, tutti i 17 mezzi.
 - **Livelli:** 5, 15 e 30 livelli; 10 senza Aiuto; 1 e 10 con il minor numero di mosse e senza Aiuto.
 - **Mosse:** 100 e 1000 in tutto; un livello con almeno 40; Annulla 25 volte; Aiuto 10 volte; Ricomincia 10 volte.
 

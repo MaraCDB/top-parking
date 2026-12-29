@@ -41,7 +41,7 @@ test('awards follow the finished levels', () => {
 
 test('every award can be won, each at its own number', () => {
   const targets = {
-    ambulance: 20, bus: 10, bike: 10, cow: 5, fire: 5, gelato: 5, teacher: 1, tub: 5, sofa: 5, dino: 5, scooter: 5, everyone: 16,
+    ambulance: 20, bus: 10, bike: 10, cow: 5, fire: 5, gelato: 5, teacher: 1, tub: 5, sofa: 5, dino: 5, scooter: 5, everyone: 17,
     started: 5, halfway: 15, finished: 30, alone: 10, exact: 1, perfect: 10, hundred: 100, thousand: 1000, tour: 40, undo: 25, hint: 10, restart: 10,
   };
   assert.deepEqual(Object.fromEntries(awards.map(({ id, target }) => [id, target])), targets);

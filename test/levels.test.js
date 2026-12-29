@@ -11,7 +11,7 @@ const FEWEST_MOVES = [
   10, 11, 10, 11, 10, 10, 11, 10, 11,
 ];
 const FIRST_LEVELS = {
-  ambulance: 1, taxi: 1, car: 1, bike: 2, tub: 4, bus: 6, hotdog: 8, sofa: 11, scooter: 13, cow: 14,
+  ambulance: 1, taxi: 1, car: 1, bike: 2, tub: 4, bus: 6, hotdog: 8, cart: 10, sofa: 11, scooter: 13, cow: 14,
   gelato: 16, teacher: 18, dino: 20, fire: 22, penguin: 24, banana: 26,
 };
 const BANDS = [
@@ -20,7 +20,7 @@ const BANDS = [
   { upTo: 21, min: 6, max: 7 },
   { upTo: 30, min: 7, max: 8 },
 ];
-const APPEARANCES = { bus: 10, bike: 10, cow: 5, fire: 5, gelato: 5, tub: 5, sofa: 5, dino: 5, scooter: 5 };
+const APPEARANCES = { bus: 10, bike: 10, cow: 5, fire: 5, gelato: 5, tub: 5, sofa: 5, dino: 5, scooter: 5, cart: 5 };
 const GOAL_WORDS = {
   ambulance: /ambulanza/i,
   bike: /bici alla rastrelliera/,
@@ -29,10 +29,11 @@ const GOAL_WORDS = {
   fire: /pompieri agli idranti/,
   gelato: /gelati agli ombrelloni/,
   scooter: /monopattino al suo posto/,
+  cart: /carrello al suo posto/,
 };
 const MOCKUP_LEVELS = {
   4: [createPiece('ambulance', 'v', 3, 2), createPiece('bike', 'v', 3, 0, [3, 3]), createPiece('tub', 'h', 0, 1), createPiece('taxi', 'h', 2, 1)],
-  10: [createPiece('ambulance', 'v', 3, 2), createPiece('bus', 'v', 0, 1, [2, 1]), createPiece('bike', 'v', 2, 2, [2, 0]),
+  10: [createPiece('ambulance', 'v', 3, 2), createPiece('bus', 'v', 0, 1, [2, 1]), createPiece('cart', 'v', 2, 2, [2, 0]),
     createPiece('tub', 'v', 2, 4), createPiece('hotdog', 'v', 2, 3), createPiece('taxi', 'h', 3, 0)],
   18: [createPiece('ambulance', 'v', 3, 2), createPiece('bus', 'v', 2, 4, [0, 4]), createPiece('bike', 'v', 2, 3, [3, 1]),
     createPiece('cow', 'v', 1, 3, [2, 3]), createPiece('tub', 'h', 0, 3), createPiece('hotdog', 'v', 2, 1), createPiece('teacher', 'h', 1, 1)],
@@ -127,7 +128,7 @@ test('one full run wins the first two pages', () => {
   }
 });
 
-test('mockup levels are unchanged', () => {
+test('mockup levels keep their positions, with the cart for the bike in the tenth', () => {
   for (const [number, pieces] of Object.entries(MOCKUP_LEVELS)) assert.deepEqual(LEVELS[number - 1].pieces, pieces, number);
 });
 

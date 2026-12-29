@@ -3,7 +3,7 @@ export const EXIT_COLUMN = 2;
 
 const vehicle = (length, hasGoal = false) => ({ length, hasGoal });
 
-/** The sixteen vehicles; `hasGoal` marks those with a place drawn on the ground (the ambulance leaves instead). */
+/** The seventeen vehicles; `hasGoal` marks those with a place drawn on the ground (the ambulance leaves instead). */
 export const VEHICLES = {
   ambulance: vehicle(2),
   bus: vehicle(3, true),
@@ -11,6 +11,7 @@ export const VEHICLES = {
   gelato: vehicle(2, true),
   bike: vehicle(1, true),
   scooter: vehicle(1, true),
+  cart: vehicle(1, true),
   cow: vehicle(1, true),
   car: vehicle(2),
   teacher: vehicle(2),

@@ -9,6 +9,7 @@ export const firstLevelOf = {
   tub: 4,
   bus: 6,
   hotdog: 8,
+  cart: 10,
   sofa: 11,
   scooter: 13,
   cow: 14,
@@ -125,11 +126,11 @@ export const LEVELS = [
   {
     id: 'p010',
     best: 7,
-    goal: 'Ambulanza fuori, bici alla rastrelliera, autobus alla fermata.',
+    goal: 'Ambulanza fuori, carrello al suo posto, autobus alla fermata.',
     pieces: [
       createPiece('ambulance', 'v', 3, 2),
       createPiece('bus', 'v', 0, 1, [2, 1]),
-      createPiece('bike', 'v', 2, 2, [2, 0]),
+      createPiece('cart', 'v', 2, 2, [2, 0]),
       createPiece('tub', 'v', 2, 4),
       createPiece('hotdog', 'v', 2, 3),
       createPiece('taxi', 'h', 3, 0),
@@ -205,11 +206,11 @@ export const LEVELS = [
   {
     id: 'p016',
     best: 9,
-    goal: 'Ambulanza fuori, bici alla rastrelliera, autobus alla fermata, gelati agli ombrelloni.',
+    goal: 'Ambulanza fuori, carrello al suo posto, autobus alla fermata, gelati agli ombrelloni.',
     pieces: [
       createPiece('ambulance', 'v', 3, 2),
       createPiece('gelato', 'h', 4, 3, [4, 0]),
-      createPiece('bike', 'v', 0, 2, [0, 4]),
+      createPiece('cart', 'v', 0, 2, [0, 4]),
       createPiece('bus', 'v', 0, 0, [1, 0]),
       createPiece('taxi', 'h', 2, 1),
       createPiece('tub', 'v', 2, 3),
@@ -273,12 +274,12 @@ export const LEVELS = [
   {
     id: 'p021',
     best: 8,
-    goal: 'Ambulanza fuori, bici alla rastrelliera, gelati agli ombrelloni.',
+    goal: 'Ambulanza fuori, carrello al suo posto, gelati agli ombrelloni.',
     pieces: [
       createPiece('ambulance', 'v', 3, 2),
       createPiece('dino', 'h', 2, 2),
       createPiece('gelato', 'v', 0, 0, [3, 0]),
-      createPiece('bike', 'v', 0, 3, [1, 4]),
+      createPiece('cart', 'v', 0, 3, [1, 4]),
       createPiece('car', 'h', 1, 1),
       createPiece('teacher', 'h', 4, 0),
       createPiece('sofa', 'h', 1, 3),
@@ -316,13 +317,13 @@ export const LEVELS = [
   {
     id: 'p024',
     best: 10,
-    goal: 'Ambulanza fuori, bici alla rastrelliera, autobus alla fermata, gelati agli ombrelloni.',
+    goal: 'Ambulanza fuori, carrello al suo posto, autobus alla fermata, gelati agli ombrelloni.',
     pieces: [
       createPiece('ambulance', 'v', 3, 2),
       createPiece('penguin', 'v', 0, 2),
       createPiece('bus', 'v', 0, 1, [2, 1]),
       createPiece('gelato', 'v', 0, 4, [2, 4]),
-      createPiece('bike', 'v', 3, 0, [0, 1]),
+      createPiece('cart', 'v', 3, 0, [0, 1]),
       createPiece('tub', 'h', 2, 3),
       createPiece('dino', 'h', 1, 2),
       createPiece('hotdog', 'v', 0, 0),
@@ -404,12 +405,12 @@ export const LEVELS = [
   {
     id: 'p030',
     best: 11,
-    goal: 'Ambulanza fuori, bici alla rastrelliera, autobus alla fermata, mucca sul prato, pompieri agli idranti.',
+    goal: 'Ambulanza fuori, carrello al suo posto, autobus alla fermata, mucca sul prato, pompieri agli idranti.',
     pieces: [
       createPiece('ambulance', 'v', 3, 2),
       createPiece('fire', 'v', 2, 1, [0, 1]),
       createPiece('bus', 'v', 0, 4, [1, 4]),
-      createPiece('bike', 'v', 4, 4, [4, 1]),
+      createPiece('cart', 'v', 4, 4, [4, 1]),
       createPiece('cow', 'v', 0, 2, [0, 0]),
       createPiece('sofa', 'h', 0, 0),
       createPiece('hotdog', 'v', 0, 3),
