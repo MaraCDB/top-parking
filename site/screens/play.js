@@ -322,8 +322,8 @@ export function createPlayScreen({ root, store, hintFinder, onEvent, onOpen }) {
   return {
     /** Opens a level from its beginning. */
     start,
-    /** Whether leaving now would lose something: at least one move made and the level not finished. */
-    get isUnderway() { return attempt.hasMoves && !attempt.isSolved; },
+    /** Index of the level with at least one move made and not finished yet; null when leaving would lose nothing. */
+    get levelUnderway() { return attempt.hasMoves && !attempt.isSolved ? levelIndex : null; },
     /** Shows again the attempt left with `stop`, as it was. */
     resume() {
       render();

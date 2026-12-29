@@ -27,6 +27,6 @@ const navigation = createNavigation({
   screens,
 });
 
-screens.home = createHomeScreen({ root: mains.home, onPlay: navigation.openFromHome });
-screens.levels = createLevelsScreen({ root: mains.levels, store, onChoose: navigation.startLevel, onBack: navigation.leaveLevels });
+screens.home = createHomeScreen({ root: mains.home, onPlay: navigation.openLevels });
+screens.levels = createLevelsScreen({ root: mains.levels, store, onChoose: navigation.startLevel, onHome: navigation.openHome });
 screens.play = createPlayScreen({ root: mains.game, store, hintFinder, onEvent: () => {}, onOpen: navigation.openFromGame });

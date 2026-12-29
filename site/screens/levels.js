@@ -42,15 +42,15 @@ function fitScene(root, grid) {
   });
 }
 
-/** The list of the levels, inside `root`; `onChoose(index)` gets an open level, `onBack` leaves the list. */
-export function createLevelsScreen({ root, store, onChoose, onBack }) {
+/** The list of the levels, inside `root`; `onChoose(index)` gets an open level, `onHome` leaves the list. */
+export function createLevelsScreen({ root, store, onChoose, onHome }) {
   const grid = root.querySelector('#level-grid');
   new ResizeObserver(() => fitScene(root, grid)).observe(root);
   grid.addEventListener('click', ({ target }) => {
     const button = target.closest('button');
     if (button && button.getAttribute('aria-disabled') !== 'true') onChoose(Number(button.dataset.level));
   });
-  root.querySelector('#levels-back').addEventListener('click', () => onBack());
+  root.querySelector('#levels-home').addEventListener('click', () => onHome());
   return {
     /** Draws the list again and puts the keyboard on the level to play. */
     render() {

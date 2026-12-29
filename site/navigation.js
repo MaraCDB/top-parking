@@ -1,11 +1,12 @@
 /**
  * Moves between the screens. `show(name)` makes one visible; `screens` holds home, play and levels, filled in later.
- * The way back from the list of the levels leads to the attempt it was opened from, if still under way, or to the home.
+ * From the list of the levels, choosing again the level left under way resumes it; the home forgets it.
  */
 export function createNavigation({ show, screens }) {
-  let isFromGame = false;
+  let waitingLevel = null;
 
   const openHome = () => {
+    waitingLevel = null;
     show('home');
     screens.home.focus();
   };
@@ -16,30 +17,21 @@ export function createNavigation({ show, screens }) {
   };
 
   return {
-    openFromHome() {
-      isFromGame = false;
-      openLevels();
-    },
+    openHome,
+    openLevels,
     openFromGame(name) {
       screens.play.stop();
       if (name === 'home') {
         openHome();
         return;
       }
-      isFromGame = true;
+      waitingLevel = screens.play.levelUnderway;
       openLevels();
     },
     startLevel(index) {
       show('game');
-      screens.play.start(index);
-    },
-    leaveLevels() {
-      if (!isFromGame || !screens.play.isUnderway) {
-        openHome();
-        return;
-      }
-      show('game');
-      screens.play.resume();
+      if (index === waitingLevel) screens.play.resume();
+      else screens.play.start(index);
     },
   };
 }
